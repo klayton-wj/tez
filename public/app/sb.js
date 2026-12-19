@@ -20,7 +20,7 @@ const TRADUZ = [
   [/password should be at least/i, 'A senha precisa ter pelo menos 8 caracteres.'],
   [/email not confirmed/i, 'Confirme o seu e-mail pelo link que enviamos antes de entrar.'],
   [/unable to validate email|invalid format/i, 'Confira o e-mail digitado.'],
-  [/token has expired|otp.*expired|invalid.*otp|token.*invalid/i, 'Código errado ou vencido. Confira os números ou peça um novo.'],
+  [/token has expired|otp.*expired|invalid.*otp|token.*invalid/i, 'Código errado ou vencido. Confira os 6 números ou peça um novo.'],
   [/weak.?password|password.*(characters|contain)/i, 'Senha fraca. Use pelo menos 8 caracteres, com letra maiúscula, minúscula e número.'],
   [/same_password|should be different/i, 'A senha nova precisa ser diferente da anterior.'],
   [/rate limit|too many/i, 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.'],
@@ -89,7 +89,7 @@ export const auth = {
   async entrar(email, senha) {
     guardaSessao(await chamar('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password: senha }, auth: false }));
   },
-  // confirma o código que chegou no e-mail (tipo: 'signup' ou 'recovery') e já entra na conta
+  // confirma o código de 6 dígitos que chegou no e-mail (tipo: 'signup' ou 'recovery') e já entra na conta
   async verificar(email, codigo, tipo) {
     guardaSessao(await chamar('/auth/v1/verify', { method: 'POST', body: { type: tipo, email, token: codigo }, auth: false }));
   },
