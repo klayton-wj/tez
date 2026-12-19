@@ -182,8 +182,8 @@ section[aria-live] { margin-top: 18px; }
 .ag-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .ag-info > b { font-size: 16px; }
 .ag-info > span { color: var(--suave); font-size: 14px; }
-.chips { display: flex; gap: 6px; margin-top: 4px; }
-.chip { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+.chips { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+.chip { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
 .chip.ok { background: var(--acc-soft); color: var(--acc); }
 .chip.pend { border: 1px dashed var(--mudo); color: var(--suave); }
 .ag-acoes { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
@@ -226,3 +226,11 @@ section[aria-live] { margin-top: 18px; }
 .cores input:focus-visible + span { outline: 3px solid var(--acc); outline-offset: 2px; }
 .faz { display: flex; flex-direction: column; }
 .faz .check { min-height: 40px; }
+.dias-lista { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+.dia-chip { flex: none; min-height: 48px; padding: 0 14px; border-radius: var(--r-campo); border: 1px solid var(--linha); background: var(--sup); font-weight: 600; cursor: pointer; text-transform: capitalize; }
+.dia-chip.sel { border: 2px solid var(--acc); background: var(--acc-soft); color: var(--acc); }
+.outros a.item { color: var(--tinta); text-decoration: none; min-height: 44px; }
+.outros a.item:hover { color: var(--acc); }
+.duas .btn { width: 100%; }
+.cuidados-ed { grid-column: 1 / -1; }
+.cuidados-ed summary { cursor: pointer; color: var(--acc); font-weight: 700; font-size: 14px; min-height: 36px; display: flex; align-items: center; }

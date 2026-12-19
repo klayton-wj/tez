@@ -61,6 +61,14 @@ O plano grátis do Supabase manda poucos e-mails por hora. Para testar mais ráp
 - Cada profissional tem os próprios horários. No link, o cliente escolhe com quem quer agendar ou deixa "Qualquer profissional".
 - Dois profissionais podem atender no mesmo horário; o mesmo profissional nunca fica com dois horários sobrepostos.
 
+## Cliente: remarcar, cancelar e cuidados
+
+- No link do horário (`/a/codigo`), o cliente remarca ou cancela sozinho até o limite que o dono escolhe na aba **Horários** (padrão: 24 horas antes). Depois disso, só falando com o negócio.
+- O cliente pode remarcar o mesmo horário até 3 vezes. A agenda do dono mostra "Remarcado" e "Cancelado pelo cliente".
+- O dono e a recepção remarcam qualquer horário pela agenda, sem limite de prazo.
+- Depois do atendimento, o mesmo link mostra os cuidados. Cada serviço pode ter os seus cuidados (aba **Serviços**); sem texto, valem os cuidados padrão da área.
+- O link de um horário também lista os outros horários do mesmo cliente naquele negócio.
+
 ## Segurança
 
 - A chave em `public/app/config.js` é a chave **pública** do Supabase. Ela pode ficar no site, porque o banco só deixa cada dono ver o próprio negócio.
@@ -76,7 +84,6 @@ O plano grátis do Supabase manda poucos e-mails por hora. Para testar mais ráp
 - Sinal por Pix antes da sessão.
 - Lembretes automáticos no WhatsApp. Hoje o dono manda com 1 toque pelo botão WhatsApp da agenda.
 - Financeiro e estoque (estão no protótipo).
-- Remarcação e cancelamento pelo próprio cliente.
 
 ## Observação sobre o Supabase
 

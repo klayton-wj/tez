@@ -90,3 +90,11 @@ export const TEXTOS = {
   tatuagem: { equipe: 'o estúdio', negocioExemplo: 'Estúdio Agulha Fina' },
   piercing: { equipe: 'o estúdio', negocioExemplo: 'Aço Piercing Studio' },
 };
+
+// Cuidados depois do procedimento, mostrados ao cliente no link do horário. O dono pode trocar por serviço.
+export const CUIDADOS = {
+  clinica: ['Evite sol forte e use protetor solar fator 30 ou mais por 7 dias.', 'Não use ácidos, esfoliantes nem maquiagem pesada por 48 horas.', 'Beba bastante água e mantenha a pele hidratada.', 'Se notar vermelhidão forte ou ardência que não passa, fale com a clínica.'],
+  micro: ['Não molhe a região nas primeiras 24 horas.', 'Passe só o produto indicado, em camada fina, 2 vezes por dia.', 'Não arranque as casquinhas: elas caem sozinhas em 7 a 10 dias.', 'Evite sol, piscina, mar e sauna por 15 dias.', 'O retoque é feito de 30 a 45 dias depois.'],
+  tatuagem: ['Tire o filme depois de 3 horas e lave com sabonete neutro e água fria.', 'Lave 2 vezes por dia e passe uma camada fina da pomada indicada.', 'Não coce nem arranque as casquinhas.', 'Evite sol, piscina e mar por 30 dias.', 'Se notar inchaço forte, pus ou febre, procure o estúdio e um médico.'],
+  piercing: ['Limpe 2 vezes por dia com soro fisiológico.', 'Não gire nem troque a joia até cicatrizar.', 'Evite piscina, mar e banheira nas primeiras semanas.', 'Não durma em cima do furo.', 'Se notar inchaço forte, pus ou febre, procure o estúdio e um médico.'],
+};

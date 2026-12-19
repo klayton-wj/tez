@@ -1,7 +1,7 @@
 // Área do dono: entrar, configurar o negócio e acompanhar a agenda.
 import { auth, db } from './sb.js';
 import { AREAS, TEMAS, SUGESTOES, FICHAS, aplicaTema, marca, simbolo } from './temas.js';
-import { esc, $, $$, dinheiro, lerDinheiro, duracao, hoje, somaDias, dataLonga, noFuso, mascaraZap, soDigitos, linkZap, slugDe, aviso, copiar, ocupado } from './util.js';
+import { esc, $, $$, dinheiro, lerDinheiro, duracao, hoje, somaDias, dataLonga, dataCurta, noFuso, mascaraZap, soDigitos, linkZap, slugDe, aviso, copiar, ocupado } from './util.js';
 
 const ir = (caminho) => { history.pushState(null, '', caminho); window.dispatchEvent(new Event('popstate')); };
 const linkDe = (slug) => `${location.origin}/e/${slug}`;
@@ -127,7 +127,7 @@ async function abaAgenda(corpo, n, params) {
   const inicio = new Date(desde + 'T00:00:00-03:00').toISOString();
   const filtroPro = params.get('pro');
   const [todos, pros] = await Promise.all([db.ler('agendamentos', {
-    select: 'id,inicio,fim,status,codigo,observacao,profissional_id,servicos(nome,preco_centavos,duracao_min),clientes(nome,whatsapp,nascimento),fichas(id,assinada_em,respostas,assinatura_nome,modelo)',
+    select: 'id,inicio,fim,status,codigo,observacao,profissional_id,servico_id,remarcacoes,cancelado_por,servicos(nome,preco_centavos,duracao_min),clientes(nome,whatsapp,nascimento),fichas(id,assinada_em,respostas,assinatura_nome,modelo)',
     inicio: 'gte.' + inicio, order: 'inicio.asc', limit: '500' }),
     db.ler('profissionais', { select: 'id,nome,cor,atende', ativo: 'eq.true', order: 'ordem.asc,criado_em.asc' })]);
   const proDe = Object.fromEntries(pros.map((p) => [p.id, p]));
@@ -151,8 +151,16 @@ async function abaAgenda(corpo, n, params) {
       <div class="vazio-card"><h2 class="h3">Sua agenda ainda está vazia</h2><p class="suave">Mande o seu link para os clientes. Cada horário marcado aparece aqui, com a ficha de anamnese junto.</p>
       <a class="btn" href="/painel?aba=link" data-link>Ver o meu link</a></div>`}`;
   $$('[data-status]', corpo).forEach((sel) => sel.addEventListener('change', async () => {
-    try { await db.atualizar('agendamentos', { id: 'eq.' + sel.dataset.status }, { status: sel.value }); aviso('Status atualizado.'); abaAgenda(corpo, n, params); }
+    const ag = lista.find((x) => x.id === sel.dataset.status);
+    try {
+      if (sel.value === 'cancelado' && n.papel !== 'profissional') await db.rpc('cancelar', { p_codigo: ag.codigo });
+      else await db.atualizar('agendamentos', { id: 'eq.' + ag.id }, { status: sel.value });
+      aviso('Status atualizado.'); abaAgenda(corpo, n, params);
+    }
     catch (e) { aviso(e.message, 'erro'); }
+  }));
+  $$('[data-remarcar]', corpo).forEach((b) => b.addEventListener('click', () => {
+    remarcarEquipe(lista.find((x) => x.id === b.dataset.remarcar), n, atendem, () => abaAgenda(corpo, n, params));
   }));
   $$('[data-ficha]', corpo).forEach((b) => b.addEventListener('click', () => {
     const a = lista.find((x) => x.id === b.dataset.ficha); mostraFicha(a, n);
@@ -169,9 +177,10 @@ function cartao(a, n, pro, mostraPro) {
     <div class="ag-hora"><b>${hora}</b><span>${fimH}</span></div>
     <div class="ag-info"><b>${esc(c.nome)}</b><span>${esc(s.nome)} · ${dinheiro(s.preco_centavos)}</span>
       ${mostraPro && pro ? `<span class="ag-pro"><i class="bolinha" style="background:${esc(pro.cor)}"></i>${esc(pro.nome)}</span>` : ''}
-      <span class="chips"><span class="chip ${ficha ? 'ok' : 'pend'}">${ficha ? 'Ficha assinada' : 'Ficha pendente'}</span></span>
+      <span class="chips"><span class="chip ${ficha ? 'ok' : 'pend'}">${ficha ? 'Ficha assinada' : 'Ficha pendente'}</span>${a.remarcacoes ? '<span class="chip pend">Remarcado</span>' : ''}${a.status === 'cancelado' && a.cancelado_por === 'cliente' ? '<span class="chip pend">Cancelado pelo cliente</span>' : ''}</span>
       <span class="ag-acoes">
         ${ficha ? `<button type="button" class="btn-link" data-ficha="${a.id}">Ver ficha</button>` : ''}
+        ${n.papel !== 'profissional' && ['marcado', 'confirmado'].includes(a.status) ? `<button type="button" class="btn-link" data-remarcar="${a.id}">Remarcar</button>` : ''}
         ${c.whatsapp ? `<a class="btn-link" href="${linkZap(c.whatsapp, msg)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
         <label class="sel-status"><span class="sr">Status de ${esc(c.nome)}</span><select data-status="${a.id}">${Object.entries(STATUS).map(([k, t]) => `<option value="${k}" ${k === a.status ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       </span></div>
@@ -223,7 +232,9 @@ function editorServicos(lista) {
     <label class="campo"><span>Serviço</span><input name="nome" value="${esc(s.nome)}" maxlength="80" required></label>
     <label class="campo curto"><span>Duração</span><select name="dur">${opDur(s.duracao_min)}</select></label>
     <label class="campo curto"><span>Preço (R$)</span><input name="preco" inputmode="decimal" value="${s.preco_centavos == null ? '' : (s.preco_centavos / 100).toFixed(2).replace('.', ',')}" placeholder="Sob orçamento"></label>
-    <button type="button" class="ico remover" aria-label="Remover ${esc(s.nome || 'serviço')}">✕</button></div>`;
+    <button type="button" class="ico remover" aria-label="Remover ${esc(s.nome || 'serviço')}">✕</button>
+    <details class="cuidados-ed" ${s.cuidados ? 'open' : ''}><summary>Cuidados depois (opcional)</summary>
+      <label class="campo"><span class="sr">Cuidados depois de ${esc(s.nome)}</span><textarea name="cuidados" rows="3" maxlength="2000" placeholder="Um cuidado por linha. Em branco, usamos os cuidados padrão da sua área.">${esc(s.cuidados || '')}</textarea></label></details></div>`;
   return { html: `<div id="servs">${lista.map(linha).join('')}</div><button type="button" class="btn sec" id="add-serv">+ Adicionar serviço</button>
     <p class="suave pequeno">Deixe o preço em branco para mostrar "Sob orçamento". Escreva 0 para "Grátis".</p>`,
     ligar(raiz) {
@@ -235,7 +246,8 @@ function editorServicos(lista) {
     },
     ler(raiz) {
       return $$('#servs .serv-linha', raiz).map((l, ordem) => ({ id: l.dataset.id || null, nome: l.querySelector('[name=nome]').value.trim(),
-        duracao_min: Number(l.querySelector('[name=dur]').value), preco_centavos: lerDinheiro(l.querySelector('[name=preco]').value), ordem }));
+        duracao_min: Number(l.querySelector('[name=dur]').value), preco_centavos: lerDinheiro(l.querySelector('[name=preco]').value), ordem,
+        cuidados: l.querySelector('[name=cuidados]')?.value.trim() || null }));
     } };
   function ligaRemover(raiz) { $$('.remover', raiz).forEach((b) => { b.onclick = () => b.closest('.serv-linha').remove(); }); }
 }
@@ -255,7 +267,7 @@ async function abaServicos(corpo, n) {
         const ficam = new Set(novos.filter((s) => s.id).map((s) => s.id));
         for (const s of lista) if (!ficam.has(s.id)) await db.atualizar('servicos', { id: 'eq.' + s.id }, { ativo: false });
         for (const s of novos) {
-          const campos = { nome: s.nome, duracao_min: s.duracao_min, preco_centavos: s.preco_centavos, ordem: s.ordem };
+          const campos = { nome: s.nome, duracao_min: s.duracao_min, preco_centavos: s.preco_centavos, ordem: s.ordem, cuidados: s.cuidados };
           if (s.id) await db.atualizar('servicos', { id: 'eq.' + s.id }, campos);
           else {
             const [novo] = await db.inserir('servicos', { ...campos, negocio_id: n.id });
@@ -298,6 +310,7 @@ async function abaHorarios(corpo, n, params) {
     <form id="f" class="form" novalidate>${pros.length > 1 ? `<h2 class="h3">Horários de ${esc(pros.find((p) => p.id === proId).nome)}</h2>` : ''}${ed.html}
     <label class="campo"><span>Os horários começam a cada</span><select name="intervalo">${[15, 30, 60].map((m) => `<option value="${m}" ${n.intervalo_min === m ? 'selected' : ''}>${m} minutos</option>`).join('')}</select></label>
     <label class="campo"><span>O cliente pode marcar com quantas horas de antecedência?</span><select name="antecedencia">${[0, 1, 2, 4, 12, 24, 48].map((h) => `<option value="${h}" ${n.antecedencia_horas === h ? 'selected' : ''}>${h === 0 ? 'Qualquer hora' : h + (h === 1 ? ' hora' : ' horas')}</option>`).join('')}</select></label>
+    <label class="campo"><span>O cliente pode remarcar ou cancelar pelo link até</span><select name="limite">${[2, 6, 12, 24, 48, 72].map((h) => `<option value="${h}" ${n.limite_remarcar_horas === h ? 'selected' : ''}>${h} horas antes</option>`).join('')}</select><small>Depois disso, só falando com você pelo WhatsApp.</small></label>
     <p class="erro" id="erro" role="alert" hidden></p><button class="btn" type="submit">Salvar horários</button></form>`;
   ed.ligar(corpo);
   const f = $('#f', corpo);
@@ -309,8 +322,8 @@ async function abaHorarios(corpo, n, params) {
       try {
         await db.apagar('expediente', { profissional_id: 'eq.' + proId });
         if (linhas.length) await db.inserir('expediente', linhas.map((l) => ({ ...l, negocio_id: n.id, profissional_id: proId })));
-        await db.atualizar('negocios', { id: 'eq.' + n.id }, { intervalo_min: Number(f.intervalo.value), antecedencia_horas: Number(f.antecedencia.value) });
-        n.intervalo_min = Number(f.intervalo.value); n.antecedencia_horas = Number(f.antecedencia.value);
+        await db.atualizar('negocios', { id: 'eq.' + n.id }, { intervalo_min: Number(f.intervalo.value), antecedencia_horas: Number(f.antecedencia.value), limite_remarcar_horas: Number(f.limite.value) });
+        n.intervalo_min = Number(f.intervalo.value); n.antecedencia_horas = Number(f.antecedencia.value); n.limite_remarcar_horas = Number(f.limite.value);
         aviso('Horários salvos.');
       } catch (e) { erro.textContent = e.message; erro.hidden = false; }
     });
@@ -549,4 +562,42 @@ function mostraConvite(nome, email, n) {
   d.querySelector('.ico').addEventListener('click', () => d.close());
   d.querySelector('[data-copiar]').addEventListener('click', () => copiar(texto));
   d.addEventListener('close', () => d.remove());
+}
+
+// ---------------- Remarcar pela equipe ----------------
+function remarcarEquipe(a, n, pros, depois) {
+  const st = { data: noFuso(a.inicio).data, pro: a.profissional_id, hora: null, horas: null };
+  const quem = pros.length ? pros : [];
+  const d = document.createElement('dialog'); d.className = 'modal';
+  document.body.append(d); d.showModal();
+  d.addEventListener('close', () => d.remove());
+  const desenha = () => {
+    d.innerHTML = `<div class="modal-topo"><h2 class="h3">Remarcar ${esc(a.clientes?.nome || '')}</h2><button type="button" class="ico" aria-label="Fechar">✕</button></div>
+      <p class="suave">${esc(a.servicos?.nome || '')} · marcado para ${esc(dataLonga(noFuso(a.inicio).data))} às ${noFuso(a.inicio).hora}</p>
+      <div class="form" style="margin-top:8px">
+        <div class="duas"><label class="campo"><span>Novo dia</span><input type="date" name="data" value="${st.data}" min="${hoje()}"></label>
+        ${quem.length > 1 ? `<label class="campo"><span>Profissional</span><select name="pro">${quem.map((p) => `<option value="${p.id}" ${p.id === st.pro ? 'selected' : ''}>${esc(p.nome)}</option>`).join('')}</select></label>` : ''}</div>
+        <div aria-live="polite">${st.horas === null ? '<p class="suave">Procurando horários livres…</p>' : st.horas.length ? `<div class="horas">${st.horas.map((h) => `<button type="button" class="hora${h === st.hora ? ' sel' : ''}" data-hora="${h}">${h}</button>`).join('')}</div>` : '<p class="suave">Nenhum horário livre nesse dia.</p>'}</div>
+        <p class="erro" role="alert" hidden></p>
+        <button type="button" class="btn" id="ok" ${st.hora ? '' : 'disabled'}>Remarcar para ${st.hora ? esc(dataCurta(st.data)) + ' às ' + st.hora : '…'}</button>
+      </div>`;
+    d.querySelector('.ico').addEventListener('click', () => d.close());
+    d.querySelector('[name=data]').addEventListener('change', (ev) => { st.data = ev.target.value; st.hora = null; busca(); });
+    d.querySelector('[name=pro]')?.addEventListener('change', (ev) => { st.pro = ev.target.value; st.hora = null; busca(); });
+    d.querySelectorAll('[data-hora]').forEach((b) => b.addEventListener('click', () => { st.hora = b.dataset.hora; desenha(); }));
+    d.querySelector('#ok').addEventListener('click', (ev) => ocupado(ev.currentTarget, async () => {
+      try { await db.rpc('remarcar', { p_codigo: a.codigo, p_data: st.data, p_hora: st.hora, p_profissional: st.pro }); d.close(); aviso('Horário remarcado.'); depois(); }
+      catch (e) { const er = d.querySelector('.erro'); er.textContent = e.message; er.hidden = false; }
+    }));
+  };
+  const busca = async () => {
+    st.horas = null; desenha();
+    if (!st.data) return;
+    try {
+      const r = await db.rpc('horarios_livres', { p_slug: n.slug, p_servico: a.servico_id, p_data: st.data, p_profissional: st.pro });
+      st.horas = (r || []).map((x) => (typeof x === 'string' ? x : x.horarios_livres));
+    } catch { st.horas = []; }
+    desenha();
+  };
+  busca();
 }

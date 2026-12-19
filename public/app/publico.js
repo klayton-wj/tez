@@ -1,6 +1,6 @@
 // O que o cliente vê pelo link do negócio: horário, cadastro, ficha e confirmação.
 import { db } from './sb.js';
-import { TEMAS, FICHAS, TEXTOS, aplicaTema, marca } from './temas.js';
+import { TEMAS, FICHAS, TEXTOS, CUIDADOS, aplicaTema, marca } from './temas.js';
 import { esc, $, $$, dinheiro, duracao, hoje, somaDias, diaSemana, dataLonga, dataCurta, noFuso, mascaraZap, mascaraData, lerData, linkZap, copiar, ocupado } from './util.js';
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -188,26 +188,47 @@ export async function telaAgendamento(app, codigo) {
     const url = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' }));
     const l = document.createElement('a'); l.href = url; l.download = 'meu-horario.ics'; l.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+  let outros = [];
+  try { outros = await db.rpc('meus_horarios', { p_codigo: codigo }); } catch { /* opcional */ }
+  const jaFoi = new Date(a.inicio) < new Date() || a.status === 'concluido';
+  const cuidados = (a.cuidados ? a.cuidados.split('\n').map((x) => x.replace(/^[-•\s]+/, '').trim()).filter(Boolean) : CUIDADOS[n.area]) || [];
   const statusTxt = { marcado: 'Horário reservado', confirmado: 'Horário confirmado', concluido: 'Atendimento concluído', faltou: 'Horário perdido', cancelado: 'Horário cancelado' }[a.status];
+  const titulo = aberto && !jaFoi ? `Tudo certo, ${esc(a.cliente)}` : jaFoi && aberto ? `Obrigado, ${esc(a.cliente)}` : esc(statusTxt);
   app.innerHTML = topo(n, -1) + `<main class="pub">
     <div class="ok-topo"><span class="ok-ico" aria-hidden="true">${aberto ? '✓' : '!'}</span>
-      <h1>${aberto ? `Tudo certo, ${esc(a.cliente)}` : esc(statusTxt)}</h1>
-      <p class="suave">${aberto ? `Seu horário em ${esc(n.nome)} está reservado. Guarde este link: é por ele que você vê o seu horário.` : 'Se precisar de um novo horário, fale com o negócio pelo WhatsApp.'}</p></div>
+      <h1>${titulo}</h1>
+      <p class="suave">${aberto && !jaFoi ? `Seu horário em ${esc(n.nome)} está reservado${a.remarcacoes ? ' (remarcado)' : ''}. Guarde este link: é por ele que você vê, remarca ou cancela o seu horário.` : jaFoi && aberto ? 'Siga os cuidados abaixo para um bom resultado.' : 'Se quiser, marque um novo horário pelo link.'}</p></div>
     <section class="card resumo" aria-label="Resumo">
       <div class="data-box"><span>${esc(dataCurta(data).split(',')[0])}</span><b>${data.slice(8)}</b><span>${MESES[Number(data.slice(5, 7)) - 1].slice(0, 3)}</span></div>
       <div><p class="r1">${hora} · ${esc(a.servico)}</p>${a.profissional && a.profissional !== 'Eu' ? `<p class="suave">com ${esc(a.profissional)}</p>` : ''}<p class="suave">${duracao(a.duracao_min)} · ${dinheiro(a.preco_centavos)}</p>
       ${n.endereco || n.bairro ? `<p class="suave">${esc([n.endereco, n.bairro, n.cidade].filter(Boolean).join(' · '))}</p>` : ''}</div>
     </section>
-    ${aberto ? `<section class="card"><h2 class="h3">Antes do seu horário</h2>
+    ${aberto && !jaFoi ? `<section class="card"><h2 class="h3">Antes do seu horário</h2>
       <p class="item ok"><span aria-hidden="true">✓</span>Cadastro feito</p>
       <p class="item ok"><span aria-hidden="true">✓</span>Ficha de anamnese assinada</p></section>` : ''}
+    ${jaFoi && a.status !== 'cancelado' && a.status !== 'faltou' && cuidados.length ? `<section class="card"><h2 class="h3">Cuidados depois do atendimento</h2>
+      ${cuidados.map((c) => `<p class="item"><span aria-hidden="true">•</span>${esc(c)}</p>`).join('')}</section>` : ''}
     <div class="acoes">
-      ${aberto ? '<button type="button" class="btn largo" id="ics">Salvar na agenda do celular</button>' : ''}
+      ${aberto && !jaFoi ? '<button type="button" class="btn largo" id="ics">Salvar na agenda do celular</button>' : ''}
+      ${aberto && !jaFoi && a.pode_mudar ? '<div class="duas"><button type="button" class="btn sec" id="remarcar">Remarcar</button><button type="button" class="btn sec" id="cancelar">Cancelar horário</button></div>' : ''}
+      ${aberto && !jaFoi && !a.pode_mudar ? `<p class="suave pequeno">Para remarcar ou cancelar com menos de ${a.limite_remarcar_horas} horas de antecedência, fale com ${esc(n.nome)} pelo WhatsApp.</p>` : ''}
+      ${!aberto || jaFoi ? `<a class="btn largo" href="/e/${esc(n.slug)}" data-link>Marcar novo horário</a>` : ''}
       ${n.whatsapp ? `<a class="btn sec largo" href="${linkZap(n.whatsapp, `Oi! Agendei ${a.servico} para ${dataCurta(data)} às ${hora} pelo link.`)}" target="_blank" rel="noopener">Falar no WhatsApp</a>` : ''}
       <button type="button" class="btn-link" id="copiar">Copiar o link deste horário</button>
     </div>
+    ${outros.length ? `<section class="card outros"><h2 class="h3">Seus outros horários em ${esc(n.nome)}</h2>
+      ${outros.map((o) => { const x = noFuso(o.inicio, n.fuso); return `<a class="item" href="/a/${o.codigo}" data-link><span aria-hidden="true">${o.status === 'cancelado' ? '✕' : '›'}</span>${esc(dataCurta(x.data))} · ${x.hora} · ${esc(o.servico)}${o.status === 'cancelado' ? ' (cancelado)' : ''}</a>`; }).join('')}
+    </section>` : ''}
   </main>` + rodape();
   $('#ics', app)?.addEventListener('click', ics);
+  $('#remarcar', app)?.addEventListener('click', () => telaRemarcar(app, a));
+  $('#cancelar', app)?.addEventListener('click', (ev) => {
+    if (!confirm(`Cancelar ${a.servico} em ${dataCurta(data)} às ${hora}?`)) return;
+    ocupado(ev.currentTarget, async () => {
+      try { await db.rpc('cancelar', { p_codigo: a.codigo }); telaAgendamento(app, a.codigo); }
+      catch (e) { alert(e.message); }
+    });
+  });
   $('#copiar', app).addEventListener('click', () => copiar(location.href));
   sessionStorage.removeItem('tez.cad');
 }
@@ -276,4 +297,60 @@ function telaFicha(app, a, data, hora) {
 export function erroTela(app, msg) {
   aplicaTema('master');
   app.innerHTML = `<main class="pub vazio"><a href="/" class="logo-link">${marca('master', 22)}</a><h1>Não deu para abrir</h1><p class="suave">${esc(msg)}</p></main>`;
+}
+
+// Remarcar: mesmo serviço, escolhe outro dia e hora (de preferência com o mesmo profissional)
+async function telaRemarcar(app, a) {
+  const n = a.negocio;
+  let pag;
+  try { pag = await db.rpc('pagina_publica', { p_slug: n.slug }); } catch (e) { return alert(e.message); }
+  if (!pag) return alert('O link deste negócio não está ativo. Fale com ele pelo WhatsApp.');
+  const pros = pag.profissionais.filter((p) => p.servicos.includes(a.servico_id));
+  const st = { pro: pros.some((p) => p.id === a.profissional_id) ? a.profissional_id : null, data: null, hora: null, horas: null };
+  const hj = hoje(n.fuso);
+  const dias = () => {
+    const abertos = new Set((st.pro ? pros.filter((p) => p.id === st.pro) : pros).flatMap((p) => p.dias));
+    const out = [];
+    for (let i = 0; out.length < 21 && i <= pag.dias_a_frente; i++) { const d = somaDias(hj, i); if (abertos.has(diaSemana(d))) out.push(d); }
+    return out;
+  };
+  const desenha = () => {
+    const lista = dias();
+    app.innerHTML = topo(n, -1) + `<main class="pub">
+      <button type="button" class="voltar" id="voltar">‹ Voltar</button>
+      <h1>Remarcar horário</h1>
+      <p class="suave">${esc(a.servico)}. Escolha o novo dia e a nova hora.</p>
+      ${pros.length > 1 ? `<fieldset class="servicos pros"><legend>Com quem?</legend>
+        ${pros.map((p) => `<label class="servico${st.pro === p.id ? ' sel' : ''}"><input type="radio" name="pro" value="${p.id}" ${st.pro === p.id ? 'checked' : ''}><span class="radio"></span><span class="s-nome"><b><i class="bolinha" style="background:${esc(p.cor)}"></i>${esc(p.nome)}</b></span></label>`).join('')}
+        <label class="servico${!st.pro ? ' sel' : ''}"><input type="radio" name="pro" value="" ${!st.pro ? 'checked' : ''}><span class="radio"></span><span class="s-nome"><b>Qualquer profissional</b></span></label></fieldset>` : ''}
+      <h2 class="h3" style="margin-top:18px">Dia</h2>
+      <div class="dias-lista">${lista.map((d) => `<button type="button" class="dia-chip${d === st.data ? ' sel' : ''}" data-dia="${d}" aria-pressed="${d === st.data}">${esc(dataCurta(d))}</button>`).join('') || '<p class="suave">Nenhum dia aberto nas próximas semanas.</p>'}</div>
+      ${st.data ? `<section aria-live="polite"><h2 class="h3">Horários em ${esc(dataLonga(st.data))}</h2>
+        ${st.horas === null ? '<p class="suave">Procurando horários livres…</p>' : st.horas.length ? `<div class="horas">${st.horas.map((h) => `<button type="button" class="hora${h === st.hora ? ' sel' : ''}" data-hora="${h}" aria-pressed="${h === st.hora}">${h}</button>`).join('')}</div>` : '<p class="suave">Nenhum horário livre nesse dia. Escolha outro dia.</p>'}</section>` : ''}
+      <p class="erro" id="erro" role="alert" hidden></p>
+    </main>
+    <div class="barra"><div><b>${esc(a.servico)}</b><span>${st.data && st.hora ? esc(dataCurta(st.data)) + ' · ' + st.hora : 'Escolha o dia e o horário'}</span></div>
+      <button type="button" class="btn" id="confirmar" ${st.data && st.hora ? '' : 'disabled'}>Confirmar</button></div>`;
+    $('#voltar', app).addEventListener('click', () => telaAgendamento(app, a.codigo));
+    $$('input[name=pro]', app).forEach((r) => r.addEventListener('change', () => { st.pro = r.value || null; st.hora = null; if (st.data && !dias().includes(st.data)) st.data = null; st.data ? busca() : desenha(); }));
+    $$('[data-dia]', app).forEach((b) => b.addEventListener('click', () => { st.data = b.dataset.dia; st.hora = null; busca(); }));
+    $$('[data-hora]', app).forEach((b) => b.addEventListener('click', () => { st.hora = b.dataset.hora; desenha(); }));
+    $('#confirmar', app).addEventListener('click', (ev) => ocupado(ev.currentTarget, async () => {
+      try {
+        await db.rpc('remarcar', { p_codigo: a.codigo, p_data: st.data, p_hora: st.hora, p_profissional: st.pro });
+        scrollTo(0, 0); telaAgendamento(app, a.codigo);
+      } catch (e) { const er = $('#erro', app); er.textContent = e.message; er.hidden = false; if (/ocupado/.test(e.message)) { st.hora = null; busca(); } }
+    }));
+  };
+  const busca = async () => {
+    st.horas = null; desenha();
+    const pedido = st.data + st.pro; st._p = pedido;
+    try {
+      const r = await db.rpc('horarios_livres', { p_slug: n.slug, p_servico: a.servico_id, p_data: st.data, p_profissional: st.pro });
+      if (st._p !== pedido) return;
+      st.horas = (r || []).map((x) => (typeof x === 'string' ? x : x.horarios_livres));
+    } catch { st.horas = []; }
+    desenha();
+  };
+  desenha();
 }
