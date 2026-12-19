@@ -24,6 +24,7 @@ const TRADUZ = [
   [/weak.?password|password.*(characters|contain)/i, 'Senha fraca. Use pelo menos 8 caracteres, com letra maiúscula, minúscula e número.'],
   [/same_password|should be different/i, 'A senha nova precisa ser diferente da anterior.'],
   [/rate limit|too many/i, 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.'],
+  [/negocios_dono_fkey|user.*not.*found|user_not_found/i, 'Sua conta não foi encontrada. Entre ou crie a conta de novo.'],
   [/negocios_slug_key/i, 'Esse endereço de link já está em uso. Escolha outro.'],
   [/negocios_dono_key/i, 'Esta conta já tem um negócio cadastrado.'],
 ];
@@ -95,6 +96,17 @@ export const auth = {
   async reenviar(email) { await chamar('/auth/v1/resend', { method: 'POST', body: { type: 'signup', email }, auth: false }); },
   async esqueci(email, voltarPara) {
     await chamar('/auth/v1/recover?redirect_to=' + encodeURIComponent(voltarPara), { method: 'POST', body: { email }, auth: false });
+  },
+  // confere no servidor se a conta do login guardado ainda existe; se não existir, sai
+  async conferir() {
+    if (!sessao) return false;
+    await renovar();
+    if (!sessao) return false;
+    try {
+      const r = await fetch(SUPABASE_URL + '/auth/v1/user', { headers: { apikey: SUPABASE_CHAVE, Authorization: 'Bearer ' + sessao.access_token } });
+      if ([401, 403, 404].includes(r.status)) { grava(null); return false; }
+    } catch { /* sem internet: segue com o login guardado */ }
+    return true;
   },
   async novaSenha(senha) { await chamar('/auth/v1/user', { method: 'PUT', body: { password: senha } }); },
   async sair() { try { await chamar('/auth/v1/logout', { method: 'POST' }); } catch { /* já saiu */ } grava(null); },

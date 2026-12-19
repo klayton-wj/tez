@@ -169,6 +169,7 @@ export function telaNovaSenha(app) {
 export async function telaPainel(app, params) {
   if (!auth.sessao()) return ir('/entrar?modo=entrar');
   app.innerHTML = '<p class="carregando">Carregando…</p>';
+  if (!(await auth.conferir())) { aviso('Sua sessão terminou. Entre de novo.'); return ir('/entrar?modo=entrar'); }
   let negocio;
   try { [negocio] = await db.ler('negocios', { select: '*' }); }
   catch (e) {
@@ -550,7 +551,10 @@ function onboarding(app) {
             servicos: st.servicos.map((s, i) => ({ nome: s.nome, duracao_min: s.duracao_min, preco_centavos: s.preco_centavos, ordem: i })), expediente: st.exp } });
           sessionStorage.removeItem('tez.area');
           ir('/painel?aba=link&novo=1');
-        } catch (e) { falha(e.message); }
+        } catch (e) {
+          if (/conta não foi encontrada/.test(e.message)) { await auth.sair(); aviso(e.message); return ir('/entrar'); }
+          falha(e.message);
+        }
       });
     });
   };
