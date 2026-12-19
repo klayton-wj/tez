@@ -83,7 +83,7 @@ Para ligar no Supabase (projeto **tez**), uma vez só:
    - **Password requirements:** "Lowercase, uppercase letters and digits".
 2. **Authentication → Emails → Templates:**
    - Em **Confirm signup**, troque o assunto para `Seu código da Tez Agência` e cole o conteúdo de `supabase-emails/confirmar-cadastro.html`.
-   - Em **Reset password**, troque o assunto para `Código para criar uma senha nova` e cole o conteúdo de `supabase-emails/recuperar-senha.html`.
+   - Em **Reset password**, troque o assunto para `Seu código para criar uma senha nova` e cole o conteúdo de `supabase-emails/recuperar-senha.html`.
 3. **Authentication → Emails → SMTP Settings:** o envio padrão do Supabase só entrega e-mails para os membros da sua equipe no Supabase e manda poucos por hora. Para clientes de verdade, ligue um serviço de e-mail (Resend ou Brevo têm plano grátis) e preencha os dados de SMTP dele aqui.
 
 ## Equipe
