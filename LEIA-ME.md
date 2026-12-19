@@ -25,7 +25,21 @@ Agenda, link de agendamento e ficha de anamnese para clínicas de estética, mic
 | `/a/codigo` | Horário do cliente: ficha de anamnese e confirmação |
 | `/prototipo/` | Protótipo clicável |
 
-## Colocar no ar (uma vez só)
+## Ver no ar agora: GitHub Pages
+
+Enquanto o Cloudflare não entra, o site roda de graça no GitHub Pages em **https://klayton-wj.github.io/tez/**. Cada envio para a branch `main` publica sozinho (arquivo `.github/workflows/pages.yml`).
+
+Para ligar (uma vez só):
+1. No GitHub, abra o repositório **tez** e vá em **Settings → Pages**.
+2. Em **Build and deployment → Source**, escolha **GitHub Actions**.
+3. Vá na aba **Actions**, abra **Publicar no GitHub Pages** e clique em **Run workflow**. Em 1 ou 2 minutos o site está no ar.
+4. No Supabase, em **Authentication → URL Configuration**:
+   - **Site URL:** `https://klayton-wj.github.io/tez`
+   - **Redirect URLs:** adicione `https://klayton-wj.github.io/tez/**`
+
+O app percebe sozinho quando está no GitHub Pages (endereço com `/tez`). Quando mudar para o Cloudflare ou para um domínio próprio, nada no código precisa mudar: só troque os endereços no Supabase.
+
+## Colocar no ar no Cloudflare (depois)
 
 ### 1. Cloudflare
 

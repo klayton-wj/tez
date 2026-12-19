@@ -1,6 +1,6 @@
 // Plano e assinatura do negócio (cobrança pelo Stripe).
 import { db } from './sb.js';
-import { esc, $, $$, aviso, ocupado } from './util.js';
+import { esc, $, $$, aviso, ocupado, endereco } from './util.js';
 
 export const PLANOS = {
   solo: { nome: 'Solo', mensal: 49, anual: 490, para: 'Para quem atende sozinho.', itens: ['1 profissional atendendo', 'Agenda, link e ficha de anamnese', 'Remarcação pelo cliente', 'Financeiro do mês'] },
@@ -49,14 +49,14 @@ export async function abaPlano(corpo, n, params) {
     $$('[data-plano]', corpo).forEach((b) => b.addEventListener('click', () => ocupado(b, async () => {
       if (assinante && !confirm(`Mudar para o plano ${PLANOS[b.dataset.plano].nome} ${periodo}? O Stripe ajusta a diferença na próxima fatura.`)) return;
       try {
-        const r = await db.funcao('assinar', { plano: b.dataset.plano, periodo });
+        const r = await db.funcao('assinar', { plano: b.dataset.plano, periodo, voltar: endereco('') });
         if (r.url) { location.href = r.url; return; }
         aviso('Plano alterado. Pode levar alguns segundos para aparecer.');
         setTimeout(() => location.reload(), 2500);
       } catch (e) { aviso(e.message, 'erro'); }
     })));
     $('#portal', corpo)?.addEventListener('click', (ev) => ocupado(ev.currentTarget, async () => {
-      try { const r = await db.funcao('portal'); location.href = r.url; } catch (e) { aviso(e.message, 'erro'); }
+      try { const r = await db.funcao('portal', { voltar: endereco('') }); location.href = r.url; } catch (e) { aviso(e.message, 'erro'); }
     }));
   };
   desenha();

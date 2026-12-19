@@ -3,6 +3,8 @@ import { auth } from './sb.js';
 import { telaAgendar, telaAgendamento, erroTela } from './publico.js';
 import { telaEntrar, telaPainel, telaNovaSenha } from './painel.js';
 import { aplicaTema, marca } from './temas.js';
+import { BASE } from './config.js';
+import { caminho } from './util.js';
 
 const app = document.getElementById('app');
 
@@ -22,11 +24,11 @@ function textoLegal(tipo) {
 }
 
 async function rota() {
-  const { pathname } = location;
+  const pathname = location.pathname.slice(BASE.length) || '/';
   const params = new URLSearchParams(location.search);
   window.scrollTo(0, 0);
   try {
-    if (pathname === '/' || pathname === '/index.html') return location.replace('/inicio');
+    if (pathname === '/' || pathname === '/index.html') return location.replace(caminho('/inicio'));
     let m;
     if ((m = pathname.match(/^\/e\/([a-z0-9-]{3,40})\/?$/))) return telaAgendar(app, m[1]);
     if ((m = pathname.match(/^\/a\/([a-f0-9]{24})\/?$/))) return telaAgendamento(app, m[1]);
@@ -46,13 +48,20 @@ document.addEventListener('click', (ev) => {
   const a = ev.target.closest('a[data-link]');
   if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || a.target) return;
   ev.preventDefault();
-  history.pushState(null, '', a.getAttribute('href'));
+  history.pushState(null, '', caminho(a.getAttribute('href')));
   rota();
 });
 window.addEventListener('popstate', rota);
 
 // volta do e-mail de confirmação ou de nova senha
 const retorno = auth.lerRetorno();
-if (retorno === 'recovery') history.replaceState(null, '', '/nova-senha');
-else if (retorno && !location.pathname.startsWith('/painel')) history.replaceState(null, '', '/painel');
+if (retorno === 'recovery') history.replaceState(null, '', caminho('/nova-senha'));
+else if (retorno && !location.pathname.startsWith(caminho('/painel'))) history.replaceState(null, '', caminho('/painel'));
+
+// links escritos como "/algo" ganham a pasta do site quando ele roda no GitHub Pages
+if (BASE) {
+  const ajusta = (raiz) => raiz.querySelectorAll?.('a[href^="/"]:not([href^="//"])').forEach((a) => { a.setAttribute('href', caminho(a.getAttribute('href'))); });
+  ajusta(document);
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && (n.matches?.('a[href^="/"]') ? n.setAttribute('href', caminho(n.getAttribute('href'))) : ajusta(n))))).observe(document.body, { childList: true, subtree: true });
+}
 rota();

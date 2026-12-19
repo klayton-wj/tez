@@ -1,6 +1,6 @@
 // Financeiro e estoque do painel.
 import { db } from './sb.js';
-import { esc, $, $$, dinheiro, lerDinheiro, hoje, somaDias, dataCurta, noFuso, aviso, ocupado } from './util.js';
+import { caminho, esc, $, $$, dinheiro, lerDinheiro, hoje, somaDias, dataCurta, noFuso, aviso, ocupado } from './util.js';
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const FORMAS = { pix: 'Pix', cartao: 'Cartão', dinheiro: 'Dinheiro', outro: 'Outro', sem: 'Sem forma informada' };
@@ -170,7 +170,7 @@ export async function abaEstoque(corpo, n, params) {
       ${ls.map((l) => `<div class="lote${l.validade && l.validade < hj ? ' vencido' : ''}"><span>Lote ${esc(l.codigo || 'sem código')}${l.validade ? ` · ${l.validade < hj ? 'venceu' : 'vence'} ${esc(l.validade.split('-').reverse().join('/'))}` : ''}</span><b>${num(l.quantidade)}</b><button type="button" class="btn-link" data-lote="${l.id}">Ver usos</button></div>`).join('')}
       <div class="ag-acoes"><button type="button" class="btn-link" data-entrada="${m.id}">+ Entrada</button></div>
     </article>`).join('')}</div>`;
-  $('#busca', corpo).addEventListener('submit', (ev) => { ev.preventDefault(); history.pushState(null, '', `/painel?aba=estoque${filtro ? '&cat=' + filtro : ''}&q=${encodeURIComponent($('#q', corpo).value)}`); window.dispatchEvent(new Event('popstate')); });
+  $('#busca', corpo).addEventListener('submit', (ev) => { ev.preventDefault(); history.pushState(null, '', caminho(`/painel?aba=estoque${filtro ? '&cat=' + filtro : ''}&q=${encodeURIComponent($('#q', corpo).value)}`)); window.dispatchEvent(new Event('popstate')); });
   const recarrega = () => abaEstoque(corpo, n, params);
   $('#novo', corpo).addEventListener('click', () => formMaterial(n, null, recarrega));
   $$('[data-entrada]', corpo).forEach((b) => b.addEventListener('click', () => formMaterial(n, mats.find((m) => m.id === b.dataset.entrada), recarrega)));

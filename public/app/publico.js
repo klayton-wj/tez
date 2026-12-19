@@ -1,7 +1,7 @@
 // O que o cliente vê pelo link do negócio: horário, cadastro, ficha e confirmação.
 import { db } from './sb.js';
 import { TEMAS, FICHAS, TEXTOS, CUIDADOS, aplicaTema, marca } from './temas.js';
-import { esc, $, $$, dinheiro, duracao, hoje, somaDias, diaSemana, dataLonga, dataCurta, noFuso, mascaraZap, mascaraData, lerData, linkZap, copiar, ocupado } from './util.js';
+import { caminho, esc, $, $$, dinheiro, duracao, hoje, somaDias, diaSemana, dataLonga, dataCurta, noFuso, mascaraZap, mascaraData, lerData, linkZap, copiar, ocupado } from './util.js';
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const GENERICAS = /^(estudio|estúdio|studio|clinica|clínica|atelie|ateliê|espaco|espaço|instituto|centro|casa|de|da|do|das|dos|e)$/i;
@@ -156,7 +156,7 @@ export async function telaAgendar(app, slug) {
         try {
           const r = await db.rpc('agendar', { p_slug: slug, p_servico: st.servico.id, p_data: st.data, p_hora: st.hora,
             p_nome: f.nome.value.trim(), p_whatsapp: f.whatsapp.value, p_email: f.email.value.trim() || null, p_nascimento: nasc, p_aceite: true, p_profissional: st.pro });
-          history.pushState(null, '', '/a/' + r.codigo);
+          history.pushState(null, '', caminho('/a/' + r.codigo));
           telaAgendamento(app, r.codigo);
         } catch (e) {
           if (/ocupado/.test(e.message)) { st.passo = 'horario'; st.hora = null; await buscaHoras(); return; }

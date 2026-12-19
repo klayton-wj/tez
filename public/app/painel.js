@@ -3,10 +3,11 @@ import { auth, db } from './sb.js';
 import { AREAS, TEMAS, SUGESTOES, FICHAS, aplicaTema, marca, simbolo } from './temas.js';
 import { abaPlano, situacao } from './plano.js';
 import { abaFinanceiro, abaEstoque, modalConcluir, modalMaterial } from './negocio.js';
-import { esc, $, $$, dinheiro, lerDinheiro, duracao, hoje, somaDias, dataLonga, dataCurta, noFuso, mascaraZap, soDigitos, linkZap, slugDe, aviso, copiar, ocupado } from './util.js';
+import { BASE } from './config.js';
+import { caminho, endereco, esc, $, $$, dinheiro, lerDinheiro, duracao, hoje, somaDias, dataLonga, dataCurta, noFuso, mascaraZap, soDigitos, linkZap, slugDe, aviso, copiar, ocupado } from './util.js';
 
-const ir = (caminho) => { history.pushState(null, '', caminho); window.dispatchEvent(new Event('popstate')); };
-const linkDe = (slug) => `${location.origin}/e/${slug}`;
+const ir = (destino) => { history.pushState(null, '', caminho(destino)); window.dispatchEvent(new Event('popstate')); };
+const linkDe = (slug) => endereco(`/e/${slug}`);
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const DURACOES = [15, 20, 30, 40, 45, 50, 60, 75, 90, 120, 150, 180, 240, 300, 360, 480];
 
@@ -39,7 +40,7 @@ export function telaEntrar(app, params) {
     const falha = (m, el) => { erro.textContent = m; erro.hidden = false; el?.focus(); };
     $('#esqueci', app)?.addEventListener('click', async () => {
       if (!f.email.checkValidity() || !f.email.value) return falha('Escreva o seu e-mail acima e toque em "Esqueci a senha" de novo.', f.email);
-      try { await auth.esqueci(f.email.value.trim(), location.origin + '/painel'); desenha(`Se existir uma conta com <b>${esc(f.email.value)}</b>, enviamos um link para criar uma senha nova. Confira também a caixa de spam.`); }
+      try { await auth.esqueci(f.email.value.trim(), endereco('/painel')); desenha(`Se existir uma conta com <b>${esc(f.email.value)}</b>, enviamos um link para criar uma senha nova. Confira também a caixa de spam.`); }
       catch (e) { falha(e.message); }
     });
     f.addEventListener('submit', async (ev) => {
@@ -49,7 +50,7 @@ export function telaEntrar(app, params) {
       await ocupado(f.querySelector('[type=submit]'), async () => {
         try {
           if (modo === 'criar') {
-            const r = await auth.criarConta(f.email.value.trim(), f.senha.value, location.origin + '/painel');
+            const r = await auth.criarConta(f.email.value.trim(), f.senha.value, endereco('/painel'));
             if (r.logado) return ir('/painel');
             desenha(`Enviamos um link de confirmação para <b>${esc(f.email.value)}</b>. Abra o e-mail e toque no link para continuar. Confira também a caixa de spam.`);
           } else { await auth.entrar(f.email.value.trim(), f.senha.value); ir('/painel'); }
@@ -179,7 +180,7 @@ function cartao(a, n, pro, mostraPro) {
   const ficha = Array.isArray(a.fichas) ? a.fichas[0] : a.fichas;
   const c = a.clientes || {}; const s = a.servicos || {};
   const msg = `Oi, ${c.nome?.split(' ')[0] || ''}! Aqui é ${n.nome}. Confirmando seu horário de ${s.nome} em ${dataLonga(noFuso(a.inicio).data)} às ${hora}.` +
-    (ficha ? '' : ` Antes de vir, preencha a ficha por este link: ${location.origin}/a/${a.codigo}`);
+    (ficha ? '' : ` Antes de vir, preencha a ficha por este link: ${endereco('/a/' + a.codigo)}`);
   return `<article class="ag${a.status === 'cancelado' ? ' cancelado' : ''}">
     <div class="ag-hora"><b>${hora}</b><span>${fimH}</span></div>
     <div class="ag-info"><b>${esc(c.nome)}</b><span>${esc(s.nome)} · ${a.status === 'concluido' && a.valor_centavos != null ? `${dinheiro(a.valor_centavos)} cobrado${a.forma_pagamento ? ' no ' + { pix: 'Pix', cartao: 'cartão', dinheiro: 'dinheiro', outro: 'outro meio' }[a.forma_pagamento] : ''}` : dinheiro(s.preco_centavos)}</span>
@@ -349,7 +350,7 @@ async function abaDados(corpo, n) {
       <div class="duas"><label class="campo"><span>Bairro</span><input name="bairro" value="${esc(n.bairro || '')}" maxlength="80"></label>
       <label class="campo"><span>Cidade</span><input name="cidade" value="${esc(n.cidade || '')}" maxlength="80"></label></div>
       <label class="campo"><span>Chave Pix</span><input name="chave_pix" value="${esc(n.chave_pix || '')}" maxlength="120"><small>Vai ser usada para o sinal antes da sessão, na próxima etapa.</small></label>
-      <label class="campo"><span>Endereço do link</span><span class="prefixo"><span>${esc(location.host)}/e/</span><input name="slug" value="${esc(n.slug)}" maxlength="40"></span><small>Se mudar, o link antigo para de funcionar.</small></label>
+      <label class="campo"><span>Endereço do link</span><span class="prefixo"><span>${esc(location.host + BASE)}/e/</span><input name="slug" value="${esc(n.slug)}" maxlength="40"></span><small>Se mudar, o link antigo para de funcionar.</small></label>
       <p class="erro" id="erro" role="alert" hidden></p><button class="btn" type="submit">Salvar dados</button>
     </form>`;
   const f = $('#f', corpo);
@@ -396,7 +397,7 @@ function onboarding(app) {
     <fieldset class="areas-esc"><legend>Sua área</legend>${AREAS.map((a) => `<label class="area-op${st.area === a ? ' sel' : ''}" data-area="${a}"><input type="radio" name="area" value="${a}" ${st.area === a ? 'checked' : ''}>${simbolo(a, 40, { bg: TEMAS[a].bg })}<span>${TEMAS[a].nome}</span></label>`).join('')}</fieldset>
     <label class="campo"><span>Nome do negócio</span><input name="nome" value="${esc(st.nome)}" maxlength="80" placeholder="Ex.: Estúdio Agulha Fina"></label>
     <label class="campo"><span>Seu nome</span><input name="seu_nome" value="${esc(st.seuNome)}" maxlength="60" autocomplete="given-name"><small>É como o cliente vê quem vai atender. Depois você adiciona a sua equipe.</small></label>
-    <label class="campo"><span>Endereço do seu link</span><span class="prefixo"><span>${esc(location.host)}/e/</span><input name="slug" value="${esc(st.slug)}" maxlength="40" placeholder="seu-negocio"></span><small id="slug-ok">Só letras minúsculas, números e hífen.</small></label>
+    <label class="campo"><span>Endereço do seu link</span><span class="prefixo"><span>${esc(location.host + BASE)}/e/</span><input name="slug" value="${esc(st.slug)}" maxlength="40" placeholder="seu-negocio"></span><small id="slug-ok">Só letras minúsculas, números e hífen.</small></label>
     <label class="campo"><span>WhatsApp do negócio</span><input name="whatsapp" inputmode="tel" value="${esc(st.whatsapp)}" placeholder="(11) 91234-5678"></label>
     <div class="duas"><label class="campo"><span>Bairro</span><input name="bairro" value="${esc(st.bairro)}" maxlength="80"></label><label class="campo"><span>Cidade</span><input name="cidade" value="${esc(st.cidade)}" maxlength="80"></label></div>`;
   const passo2 = () => {
@@ -559,7 +560,7 @@ async function abaEquipe(corpo, n) {
 }
 
 function mostraConvite(nome, email, n) {
-  const url = `${location.origin}/entrar?convite=1`;
+  const url = endereco('/entrar?convite=1');
   const texto = `Oi, ${nome.split(' ')[0]}! Te adicionei na equipe de ${n.nome} na Tez Agência. Crie sua conta com o e-mail ${email} por este link para ver sua agenda: ${url}`;
   const d = document.createElement('dialog'); d.className = 'modal';
   d.innerHTML = `<div class="modal-topo"><h2 class="h3">Mande o convite para ${esc(nome)}</h2><button type="button" class="ico" aria-label="Fechar">✕</button></div>

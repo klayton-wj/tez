@@ -1,4 +1,8 @@
 // Pequenas funções usadas em todas as telas.
+import { BASE } from './config.js';
+// caminho dentro do site (soma a pasta do GitHub Pages quando houver) e endereço completo
+export const caminho = (p) => (BASE && p.startsWith('/') && !p.startsWith(BASE + '/') && !p.startsWith('//') ? BASE + p : p);
+export const endereco = (p) => location.origin + caminho(p);
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export const $ = (sel, raiz = document) => raiz.querySelector(sel);
