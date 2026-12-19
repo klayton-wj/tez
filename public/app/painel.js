@@ -1,6 +1,7 @@
 // Área do dono: entrar, configurar o negócio e acompanhar a agenda.
 import { auth, db } from './sb.js';
 import { AREAS, TEMAS, SUGESTOES, FICHAS, aplicaTema, marca, simbolo } from './temas.js';
+import { abaFinanceiro, abaEstoque, modalConcluir, modalMaterial } from './negocio.js';
 import { esc, $, $$, dinheiro, lerDinheiro, duracao, hoje, somaDias, dataLonga, dataCurta, noFuso, mascaraZap, soDigitos, linkZap, slugDe, aviso, copiar, ocupado } from './util.js';
 
 const ir = (caminho) => { history.pushState(null, '', caminho); window.dispatchEvent(new Event('popstate')); };
@@ -93,8 +94,8 @@ export async function telaPainel(app, params) {
   try { papel = await db.rpc('meu_papel'); } catch { /* menor acesso */ }
   aplicaTema(negocio.area);
   let aba = params.get('aba') || 'agenda';
-  const TODAS = [['agenda', 'Agenda'], ['link', 'Meu link'], ['equipe', 'Equipe'], ['servicos', 'Serviços'], ['horarios', 'Horários'], ['dados', 'Dados']];
-  const PODE = { dono: TODAS.map((x) => x[0]), recepcao: ['agenda', 'link'], profissional: ['agenda'] };
+  const TODAS = [['agenda', 'Agenda'], ['link', 'Meu link'], ['financeiro', 'Financeiro'], ['estoque', 'Estoque'], ['equipe', 'Equipe'], ['servicos', 'Serviços'], ['horarios', 'Horários'], ['dados', 'Dados']];
+  const PODE = { dono: TODAS.map((x) => x[0]), recepcao: ['agenda', 'link', 'estoque'], profissional: ['agenda'] };
   const ABAS = TODAS.filter(([k]) => (PODE[papel] || PODE.profissional).includes(k));
   negocio.papel = papel;
   const teste = negocio.plano === 'teste';
@@ -109,7 +110,7 @@ export async function telaPainel(app, params) {
   </div>`;
   $('#sair', app).addEventListener('click', async () => { await auth.sair(); ir('/'); });
   const corpo = $('#corpo', app);
-  const telas = { agenda: abaAgenda, link: abaLink, equipe: abaEquipe, servicos: abaServicos, horarios: abaHorarios, dados: abaDados };
+  const telas = { agenda: abaAgenda, link: abaLink, financeiro: abaFinanceiro, estoque: abaEstoque, equipe: abaEquipe, servicos: abaServicos, horarios: abaHorarios, dados: abaDados };
   if (!ABAS.some(([k]) => k === aba)) aba = 'agenda';
   try { await (telas[aba] || abaAgenda)(corpo, negocio, params); }
   catch (e) { corpo.innerHTML = `<p class="erro">${esc(e.message)}</p>`; }
@@ -127,7 +128,7 @@ async function abaAgenda(corpo, n, params) {
   const inicio = new Date(desde + 'T00:00:00-03:00').toISOString();
   const filtroPro = params.get('pro');
   const [todos, pros] = await Promise.all([db.ler('agendamentos', {
-    select: 'id,inicio,fim,status,codigo,observacao,profissional_id,servico_id,remarcacoes,cancelado_por,servicos(nome,preco_centavos,duracao_min),clientes(nome,whatsapp,nascimento),fichas(id,assinada_em,respostas,assinatura_nome,modelo)',
+    select: 'id,inicio,fim,status,codigo,observacao,profissional_id,servico_id,remarcacoes,cancelado_por,valor_centavos,forma_pagamento,servicos(nome,preco_centavos,duracao_min),clientes(nome,whatsapp,nascimento),fichas(id,assinada_em,respostas,assinatura_nome,modelo)',
     inicio: 'gte.' + inicio, order: 'inicio.asc', limit: '500' }),
     db.ler('profissionais', { select: 'id,nome,cor,atende', ativo: 'eq.true', order: 'ordem.asc,criado_em.asc' })]);
   const proDe = Object.fromEntries(pros.map((p) => [p.id, p]));
@@ -153,12 +154,15 @@ async function abaAgenda(corpo, n, params) {
   $$('[data-status]', corpo).forEach((sel) => sel.addEventListener('change', async () => {
     const ag = lista.find((x) => x.id === sel.dataset.status);
     try {
+      if (sel.value === 'concluido') return modalConcluir(ag, (ok) => { if (!ok) sel.value = ag.status; else abaAgenda(corpo, n, params); });
       if (sel.value === 'cancelado' && n.papel !== 'profissional') await db.rpc('cancelar', { p_codigo: ag.codigo });
       else await db.atualizar('agendamentos', { id: 'eq.' + ag.id }, { status: sel.value });
       aviso('Status atualizado.'); abaAgenda(corpo, n, params);
     }
     catch (e) { aviso(e.message, 'erro'); }
   }));
+  $$('[data-material]', corpo).forEach((b) => b.addEventListener('click', () => modalMaterial(lista.find((x) => x.id === b.dataset.material)).catch((e) => aviso(e.message, 'erro'))));
+  $$('[data-valor]', corpo).forEach((b) => b.addEventListener('click', () => modalConcluir(lista.find((x) => x.id === b.dataset.valor), (ok) => ok && abaAgenda(corpo, n, params))));
   $$('[data-remarcar]', corpo).forEach((b) => b.addEventListener('click', () => {
     remarcarEquipe(lista.find((x) => x.id === b.dataset.remarcar), n, atendem, () => abaAgenda(corpo, n, params));
   }));
@@ -175,12 +179,14 @@ function cartao(a, n, pro, mostraPro) {
     (ficha ? '' : ` Antes de vir, preencha a ficha por este link: ${location.origin}/a/${a.codigo}`);
   return `<article class="ag${a.status === 'cancelado' ? ' cancelado' : ''}">
     <div class="ag-hora"><b>${hora}</b><span>${fimH}</span></div>
-    <div class="ag-info"><b>${esc(c.nome)}</b><span>${esc(s.nome)} · ${dinheiro(s.preco_centavos)}</span>
+    <div class="ag-info"><b>${esc(c.nome)}</b><span>${esc(s.nome)} · ${a.status === 'concluido' && a.valor_centavos != null ? `${dinheiro(a.valor_centavos)} cobrado${a.forma_pagamento ? ' no ' + { pix: 'Pix', cartao: 'cartão', dinheiro: 'dinheiro', outro: 'outro meio' }[a.forma_pagamento] : ''}` : dinheiro(s.preco_centavos)}</span>
       ${mostraPro && pro ? `<span class="ag-pro"><i class="bolinha" style="background:${esc(pro.cor)}"></i>${esc(pro.nome)}</span>` : ''}
       <span class="chips"><span class="chip ${ficha ? 'ok' : 'pend'}">${ficha ? 'Ficha assinada' : 'Ficha pendente'}</span>${a.remarcacoes ? '<span class="chip pend">Remarcado</span>' : ''}${a.status === 'cancelado' && a.cancelado_por === 'cliente' ? '<span class="chip pend">Cancelado pelo cliente</span>' : ''}</span>
       <span class="ag-acoes">
         ${ficha ? `<button type="button" class="btn-link" data-ficha="${a.id}">Ver ficha</button>` : ''}
         ${n.papel !== 'profissional' && ['marcado', 'confirmado'].includes(a.status) ? `<button type="button" class="btn-link" data-remarcar="${a.id}">Remarcar</button>` : ''}
+        ${a.status !== 'cancelado' ? `<button type="button" class="btn-link" data-material="${a.id}">Material</button>` : ''}
+        ${a.status === 'concluido' ? `<button type="button" class="btn-link" data-valor="${a.id}">${a.valor_centavos == null ? 'Informar valor' : 'Valor'}</button>` : ''}
         ${c.whatsapp ? `<a class="btn-link" href="${linkZap(c.whatsapp, msg)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
         <label class="sel-status"><span class="sr">Status de ${esc(c.nome)}</span><select data-status="${a.id}">${Object.entries(STATUS).map(([k, t]) => `<option value="${k}" ${k === a.status ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       </span></div>

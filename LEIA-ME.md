@@ -69,6 +69,13 @@ O plano grátis do Supabase manda poucos e-mails por hora. Para testar mais ráp
 - Depois do atendimento, o mesmo link mostra os cuidados. Cada serviço pode ter os seus cuidados (aba **Serviços**); sem texto, valem os cuidados padrão da área.
 - O link de um horário também lista os outros horários do mesmo cliente naquele negócio.
 
+## Financeiro e estoque
+
+- **Concluir atendimento:** na agenda, ao mudar o status para "Concluído", o app pergunta o valor cobrado (vem preenchido com o preço do serviço) e a forma de pagamento.
+- **Financeiro** (só o dono): faturamento do mês, lucro, ticket médio, despesas, taxa de faltas, entradas por semana, comissões a repassar por profissional e lançamentos manuais (aluguel, contas, vendas).
+- **Estoque** (dono e recepção): materiais com lote, validade e estoque mínimo, com avisos de vencido, vencendo em 30 dias e estoque baixo. Ao registrar uma compra, o custo pode virar despesa no financeiro.
+- **Material da sessão:** na agenda, o botão "Material" dá baixa de um lote ligado àquele cliente. Em "Ver usos" do lote dá para ver em quais clientes ele foi usado. O profissional só dá baixa nos próprios atendimentos.
+
 ## Segurança
 
 - A chave em `public/app/config.js` é a chave **pública** do Supabase. Ela pode ficar no site, porque o banco só deixa cada dono ver o próprio negócio.
@@ -83,7 +90,6 @@ O plano grátis do Supabase manda poucos e-mails por hora. Para testar mais ráp
 - Cobrança dos planos (Stripe) e bloqueio quando o teste acaba. Hoje o link fica pausado sozinho quando o teste de 14 dias vence.
 - Sinal por Pix antes da sessão.
 - Lembretes automáticos no WhatsApp. Hoje o dono manda com 1 toque pelo botão WhatsApp da agenda.
-- Financeiro e estoque (estão no protótipo).
 
 ## Observação sobre o Supabase
 
