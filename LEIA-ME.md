@@ -136,6 +136,25 @@ Para ligar a cobrança (uma vez só):
 4. **Opcional, depois do Cloudflare:** crie o secret `SITE_URL` com o endereço do site, para o Stripe sempre voltar para ele depois do pagamento.
 5. **Teste:** assine com o cartão de teste `4242 4242 4242 4242`, qualquer data futura e qualquer CVC. Em alguns segundos o plano aparece na aba **Plano**.
 
+## Para crescer: sinal, lembretes, orçamentos e mais
+
+| Recurso | Onde fica | Como funciona |
+|---|---|---|
+| **Sinal por Pix** | Painel → **Página** | O dono escolhe a porcentagem (10% a 100%) e a chave Pix. Ao agendar, o cliente vê o QR Code e o "copia e cola" com o valor certo. Quando o dinheiro cair, o dono toca em **Sinal pago** na agenda. |
+| **Lembrete de amanhã** | Painel → **Agenda** (topo) | Lista quem tem horário amanhã. Um toque abre o WhatsApp com a mensagem pronta e o link onde o cliente confirma, remarca, paga o sinal ou cancela. |
+| **Confirmar presença** | Link do horário do cliente | Botão "Confirmo que vou". A agenda mostra "Confirmou presença". |
+| **Lista de espera** | Link do cliente e topo da Agenda | Dia lotado: o cliente entra na lista. Quando alguém cancelar, o dono toca em **Avisar** e manda o link no WhatsApp. |
+| **Trabalhos (portfólio)** | Painel → **Página** | Fotos com estilo e profissional. Aparecem na aba "Trabalhos" do link e na vitrine. |
+| **Pedir orçamento** | Aba "Pedir orçamento" do link e painel → **Orçamentos** | O cliente manda descrição, local, tamanho e até 3 fotos de referência (só a equipe vê as fotos). O dono responde com valor e sessões; o cliente vê a resposta em `/o/codigo`. |
+| **Retorno** | Painel → **Serviços** (prazo) e **Clientes → Retornos** | Ex.: retoque da micro em 30 dias. O app lista quem já devia voltar e não marcou, com botão para chamar. |
+| **Avaliações** | Link do horário depois do atendimento | Nota de 1 a 5 e comentário. Média e comentários aparecem na página do negócio. O dono pode esconder uma avaliação em **Página**. |
+| **Pacotes** | **Clientes → Pacotes** | Ex.: 10 sessões de drenagem. Ao concluir um atendimento do mesmo serviço, o app oferece usar uma sessão. |
+| **Vale-presente** | **Clientes → Vale-presente** | Gera um código. Ao concluir um atendimento, digite o código para descontar do valor. |
+| **Relatórios** | **Clientes → Sumidos / Relatórios** | Clientes que não voltam há 90 dias, serviços que mais rendem, taxa de volta e mapa dos horários mais procurados. |
+| **Vitrine** | `/vitrine` | Negócios do plano Parceiro, por área e cidade, com nota e foto. |
+
+O lembrete por WhatsApp é de **1 toque**: o envio 100% automático depende de contratar uma API de WhatsApp (Meta WhatsApp Cloud, Z-API ou parecida), que cobra por mensagem e exige modelos aprovados. Dá para ligar numa próxima etapa.
+
 ## Segurança
 
 - A chave em `public/app/config.js` é a chave **pública** do Supabase. Ela pode ficar no site, porque o banco só deixa cada dono ver o próprio negócio.

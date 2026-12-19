@@ -119,3 +119,36 @@ export const db = {
   // funções do servidor (cobrança)
   funcao: (nome, corpo = {}) => chamar(`/functions/v1/${nome}`, { method: 'POST', body: corpo }),
 };
+
+// arquivos (Supabase Storage)
+export const arquivos = {
+  publico: (balde, caminho) => `${SUPABASE_URL}/storage/v1/object/public/${balde}/${caminho.split('/').map(encodeURIComponent).join('/')}`,
+  async enviar(balde, caminho, blob) {
+    const h = { apikey: SUPABASE_CHAVE, 'Content-Type': blob.type || 'image/jpeg', 'x-upsert': 'false' };
+    if (sessao) { await renovar(); if (sessao) h.Authorization = 'Bearer ' + sessao.access_token; }
+    const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${balde}/${caminho}`, { method: 'POST', headers: h, body: blob });
+    if (!r.ok) throw new ErroTez(r.status === 413 ? 'Foto grande demais. Use uma de até 5 MB.' : 'Não deu para enviar a foto. Tente de novo.', r.status, null);
+    return caminho;
+  },
+  async apagar(balde, caminho) {
+    await renovar();
+    await fetch(`${SUPABASE_URL}/storage/v1/object/${balde}/${caminho}`, { method: 'DELETE', headers: { apikey: SUPABASE_CHAVE, Authorization: 'Bearer ' + sessao?.access_token } });
+  },
+  // arquivo privado: baixa com o login e devolve um endereço temporário para mostrar na tela
+  async verPrivado(balde, caminho) {
+    await renovar();
+    const r = await fetch(`${SUPABASE_URL}/storage/v1/object/authenticated/${balde}/${caminho}`, { headers: { apikey: SUPABASE_CHAVE, Authorization: 'Bearer ' + sessao?.access_token } });
+    if (!r.ok) return null;
+    return URL.createObjectURL(await r.blob());
+  },
+};
+
+// reduz a foto no próprio aparelho antes de enviar (lado maior até 1600 px, JPEG)
+export async function reduzFoto(arquivo, max = 1600) {
+  const img = await createImageBitmap(arquivo).catch(() => null);
+  if (!img) throw new ErroTez('Não consegui abrir essa imagem. Use JPG ou PNG.', 0, null);
+  const k = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.85));
+}

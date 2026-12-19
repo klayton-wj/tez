@@ -96,17 +96,33 @@ export function modalConcluir(a, depois) {
   const d = modal(`${topoModal('Atendimento concluído')}<form class="form" novalidate style="margin-top:8px">
     <p class="suave">${esc(a.clientes?.nome || '')} · ${esc(a.servicos?.nome || '')}</p>
     <label class="campo"><span>Valor cobrado (R$)</span><input name="valor" inputmode="decimal" value="${preco == null ? '' : (preco / 100).toFixed(2).replace('.', ',')}" placeholder="0,00"><small>${preco == null ? 'Serviço sob orçamento: informe o valor combinado.' : 'Mude se cobrou diferente do preço do serviço.'}</small></label>
+    <div id="pacote-area"></div>
+    ${a.cliente_id ? '<label class="campo"><span>Código de vale-presente (opcional)</span><input name="vale" maxlength="12" autocapitalize="characters" placeholder="Ex.: 71ADB3F0"><small>O valor do vale é descontado do valor cobrado.</small></label>' : ''}
     <fieldset><legend>Forma de pagamento</legend><div class="formas">${['pix', 'cartao', 'dinheiro', 'outro'].map((k, i) => `<label class="aba-op"><input type="radio" name="forma" value="${k}" ${(a.forma_pagamento || 'pix') === k ? 'checked' : ''}><span>${FORMAS[k]}</span></label>`).join('')}</div></fieldset>
     <p class="erro" role="alert" hidden></p><button class="btn" type="submit">Concluir atendimento</button></form>`);
   const f = d.querySelector('form');
   d.addEventListener('close', () => depois(false), { once: true });
+  // pacote de sessões do mesmo cliente e serviço
+  let pacote = null;
+  if (a.cliente_id && a.servico_id) db.ler('pacotes', { select: 'id,total,usadas,validade', cliente_id: 'eq.' + a.cliente_id, servico_id: 'eq.' + a.servico_id, order: 'criado_em.asc' }).then((ps) => {
+    pacote = ps.find((p) => p.usadas < p.total && (!p.validade || p.validade >= hoje()));
+    if (pacote) d.querySelector('#pacote-area').innerHTML = `<label class="check"><input type="checkbox" name="pacote" checked><span>Usar 1 sessão do pacote (${pacote.usadas + 1} de ${pacote.total}). O atendimento fica com valor R$ 0,00, porque o pacote já foi pago.</span></label>`;
+  }).catch(() => {});
   f.addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    const valor = lerDinheiro(f.valor.value);
-    if (valor === null) return erroEm(d, 'Informe o valor cobrado. Se foi de graça, escreva 0.');
+    let valor = lerDinheiro(f.valor.value);
+    const usaPacote = pacote && f.pacote?.checked;
+    if (valor === null && !usaPacote) return erroEm(d, 'Informe o valor cobrado. Se foi de graça, escreva 0.');
     await ocupado(f.querySelector('[type=submit]'), async () => {
       try {
-        await db.atualizar('agendamentos', { id: 'eq.' + a.id }, { status: 'concluido', valor_centavos: valor, forma_pagamento: f.forma.value });
+        let forma = f.forma.value;
+        if (usaPacote) { await db.rpc('usar_sessao_pacote', { p_pacote: pacote.id, p_agendamento: a.id }); valor = 0; forma = 'outro'; }
+        else if (f.vale?.value.trim()) {
+          const r = await db.rpc('usar_vale', { p_codigo: f.vale.value.trim(), p_valor: valor });
+          aviso(`Vale usado: ${(r.usado / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}. Saldo do vale: ${(r.saldo / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}.`);
+          valor = Math.max(0, valor - r.usado); if (!valor) forma = 'outro';
+        }
+        await db.atualizar('agendamentos', { id: 'eq.' + a.id }, { status: 'concluido', valor_centavos: valor, forma_pagamento: forma });
         aviso('Atendimento concluído.'); depois(true); d.close();
       } catch (e) { erroEm(d, e.message); }
     });

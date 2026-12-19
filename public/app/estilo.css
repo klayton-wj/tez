@@ -313,3 +313,42 @@ section[aria-live] { margin-top: 18px; }
 .regras li.ok { color: var(--tinta); }
 .regras li.ok::before { content: '✓'; color: var(--acc); font-weight: 800; }
 .codigo { font: 700 28px/1 Inter, system-ui, sans-serif; letter-spacing: 0.5em; text-align: center; padding: 0 0 0 0.5em; min-height: 60px; font-variant-numeric: tabular-nums; }
+
+/* página do negócio, Pix, avaliação, orçamento, vitrine */
+.selo { display: inline-block; font-size: 11px; line-height: 16px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--acc-soft); color: var(--acc); vertical-align: 2px; margin-left: 4px; }
+.bio { margin: 10px 0 0; }
+.pub-abas { margin: 0 0 14px; }
+.filtro-b { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--linha); background: transparent; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.filtro-b[aria-pressed="true"] { background: var(--tinta); color: var(--bg); border-color: var(--tinta); }
+.galeria { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 18px; }
+.galeria figure { margin: 0; }
+.galeria img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--r-campo); display: block; background: var(--sup2); }
+.galeria figcaption { font-size: 12px; line-height: 16px; color: var(--suave); margin-top: 4px; }
+.nota-grande { font-size: 30px; font-weight: 800; margin: 6px 0 14px; }
+.nota-grande span { font-size: 15px; font-weight: 500; }
+.estrelas-txt { color: #d9ae5c; letter-spacing: 2px; margin: 0 0 4px; }
+.estrelas { display: flex; gap: 6px; flex-direction: row-reverse; justify-content: flex-end; }
+.estrelas label { cursor: pointer; font-size: 34px; line-height: 1; color: var(--linha); }
+.estrelas input { position: absolute; opacity: 0; }
+.estrelas label:hover, .estrelas label:hover ~ label, .estrelas label:has(input:checked), .estrelas label:has(input:checked) ~ label { color: #d9ae5c; }
+.estrelas label:has(input:focus-visible) { outline: 3px solid var(--acc); border-radius: 6px; }
+.pix .qr { width: 220px; max-width: 70%; margin: 6px auto 14px; background: #fff; border-radius: 12px; padding: 8px; }
+.pix .qr svg { width: 100%; height: auto; display: block; }
+.miniaturas { display: flex; gap: 8px; flex-wrap: wrap; }
+.miniaturas span { position: relative; }
+.miniaturas img { width: 84px; height: 84px; object-fit: cover; border-radius: 12px; display: block; }
+.miniaturas .ico { position: absolute; top: -8px; right: -8px; width: 32px; height: 32px; background: var(--sup); font-size: 14px; }
+.vitrine { max-width: 720px; }
+.vit-lista { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.vit { display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: var(--r-card); border: 1px solid var(--linha); background: var(--sup); text-decoration: none; color: var(--tinta); }
+.vit:hover { border-color: var(--acc); }
+.vit img, .vit-sem { width: 76px; height: 76px; border-radius: 14px; object-fit: cover; flex: none; }
+.vit-sem { display: grid; place-items: center; background: var(--acc-soft); color: var(--acc); font-weight: 800; font-size: 28px; }
+.vit div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.avisos .linha-pro .btn { min-height: 40px; padding: 0 16px; }
+.galeria.edit figcaption { display: flex; flex-direction: column; gap: 4px; }
+.galeria.edit select { min-height: 36px; border-radius: 10px; border: 1px solid var(--linha); background: var(--sup2); font-size: 13px; padding: 0 6px; }
+label.btn input[hidden] { display: none; }
+.mapa { display: grid; gap: 3px; align-items: center; text-align: center; }
+.mapa i { display: block; height: 22px; border-radius: 5px; background: var(--btn); }
+.pix .qr.sem { background: none; width: auto; max-width: none; padding: 0; }

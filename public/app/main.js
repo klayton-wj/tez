@@ -1,6 +1,6 @@
 // Rotas do app. As páginas de apresentação (/inicio, /clinica…) são arquivos estáticos.
 import { auth } from './sb.js';
-import { telaAgendar, telaAgendamento, erroTela } from './publico.js';
+import { telaAgendar, telaAgendamento, telaOrcamento, telaVitrine, erroTela } from './publico.js';
 import { telaEntrar, telaPainel, telaNovaSenha } from './painel.js';
 import { aplicaTema, marca } from './temas.js';
 import { BASE } from './config.js';
@@ -32,6 +32,8 @@ async function rota() {
     let m;
     if ((m = pathname.match(/^\/e\/([a-z0-9-]{3,40})\/?$/))) return telaAgendar(app, m[1]);
     if ((m = pathname.match(/^\/a\/([a-f0-9]{24})\/?$/))) return telaAgendamento(app, m[1]);
+    if ((m = pathname.match(/^\/o\/([a-f0-9]{24})\/?$/))) return telaOrcamento(app, m[1]);
+    if (pathname === '/vitrine') return telaVitrine(app, params);
     if (pathname === '/entrar') return telaEntrar(app, params);
     if (pathname === '/painel') return telaPainel(app, params);
     if (pathname === '/nova-senha') return telaNovaSenha(app);
