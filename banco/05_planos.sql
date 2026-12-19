@@ -57,3 +57,7 @@ create trigger estoque_no_plano before insert on public.lotes for each row execu
 revoke execute on function public._limite_equipe(), public._estoque_no_plano() from public, anon, authenticated;
 grant execute on function public.limite_profissionais(text), public.plano_tem(text, text) to authenticated;
 revoke execute on function public._negocio_ativo(text) from public, anon, authenticated;
+
+alter function public.limite_profissionais(text) set search_path = public;
+alter function public.plano_tem(text, text) set search_path = public;
+alter function public._protege_dono() set search_path = public;
