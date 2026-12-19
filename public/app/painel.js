@@ -14,7 +14,7 @@ const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
 const DURACOES = [15, 20, 30, 40, 45, 50, 60, 75, 90, 120, 150, 180, 240, 300, 360, 480];
 
 // ---------------- Entrar, criar conta e recuperar senha ----------------
-// Cadastro e recuperação usam um código de 6 dígitos enviado por e-mail.
+// Cadastro e recuperação usam um código (6 a 8 dígitos) enviado por e-mail.
 export function telaEntrar(app, params, inicio = {}) {
   const area = AREAS.includes(params.get('area')) ? params.get('area') : null;
   if (area) sessionStorage.setItem('tez.area', area);
@@ -35,11 +35,11 @@ export function telaEntrar(app, params, inicio = {}) {
         ${st.modo === 'criar' ? campoSenha({ rotulo: 'Crie uma senha', nova: true, auto: 'new-password' }) : campoSenha({ rotulo: 'Senha' })}
         <p class="erro" id="erro" role="alert" hidden></p>
         <button class="btn largo" type="submit">${st.modo === 'criar' ? 'Criar conta' : 'Entrar'}</button>
-        ${st.modo === 'entrar' ? '<button type="button" class="btn-link" id="esqueci">Esqueci a senha</button>' : '<p class="suave pequeno">Vamos mandar um código de 6 números para o seu e-mail para confirmar a conta.</p>'}
+        ${st.modo === 'entrar' ? '<button type="button" class="btn-link" id="esqueci">Esqueci a senha</button>' : '<p class="suave pequeno">Vamos mandar um código por e-mail para confirmar a conta.</p>'}
       </form>`,
     esqueci: () => `
       <h1>Recuperar a senha</h1>
-      <p class="suave">Escreva o e-mail da sua conta. Vamos mandar um código de 6 números para você criar uma senha nova.</p>
+      <p class="suave">Escreva o e-mail da sua conta. Vamos mandar um código para você criar uma senha nova.</p>
       <form id="f" class="form" novalidate>
         <label class="campo"><span>E-mail</span><input name="email" type="email" autocomplete="email" value="${esc(st.email)}"></label>
         <p class="erro" id="erro" role="alert" hidden></p>
@@ -48,9 +48,9 @@ export function telaEntrar(app, params, inicio = {}) {
       </form>`,
     codigo: () => `
       <h1>Digite o código</h1>
-      <p class="suave">Mandamos um código de 6 números para <b>${esc(st.email)}</b>. Ele vale por 1 hora. Se não aparecer, confira a caixa de spam.</p>
+      <p class="suave">Mandamos um código para <b>${esc(st.email)}</b>. Ele vale por 1 hora. Se não aparecer, confira a caixa de spam.</p>
       <form id="f" class="form" novalidate>
-        <label class="campo"><span>Código de 6 números</span><input name="codigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="······"></label>
+        <label class="campo"><span>Código do e-mail</span><input name="codigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]*" placeholder="········"></label>
         <p class="erro" id="erro" role="alert" hidden></p>
         <button class="btn largo" type="submit">${st.tipo === 'signup' ? 'Confirmar e entrar' : 'Continuar'}</button>
         <button type="button" class="btn-link" id="reenviar" ${st.espera > 0 ? 'disabled' : ''}>${st.espera > 0 ? `Reenviar código em ${st.espera}s` : 'Reenviar código'}</button>
@@ -127,14 +127,14 @@ export function telaEntrar(app, params, inicio = {}) {
 
     if (st.etapa === 'codigo') {
       const inp = f.codigo;
-      inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 6); if (inp.value.length === 6) f.requestSubmit(); });
+      inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 8); if (inp.value.length === 8) f.requestSubmit(); });
       $('#reenviar', app).addEventListener('click', async (ev) => {
         try { st.tipo === 'signup' ? await auth.reenviar(st.email) : await auth.esqueci(st.email, endereco('/painel')); aviso('Código reenviado.'); contagem(60); ev.target.disabled = true; }
         catch (e) { falha(e.message); }
       });
       f.addEventListener('submit', async (ev) => {
         ev.preventDefault(); erro.hidden = true;
-        if (!/^\d{6}$/.test(inp.value)) return falha('Digite os 6 números do código.', inp);
+        if (!/^\d{6,8}$/.test(inp.value)) return falha('Digite todos os números do código.', inp);
         await ocupado(f.querySelector('[type=submit]'), async () => {
           try {
             await auth.verificar(st.email, inp.value, st.tipo);
