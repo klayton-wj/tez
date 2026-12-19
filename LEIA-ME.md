@@ -76,6 +76,33 @@ O plano grátis do Supabase manda poucos e-mails por hora. Para testar mais ráp
 - **Estoque** (dono e recepção): materiais com lote, validade e estoque mínimo, com avisos de vencido, vencendo em 30 dias e estoque baixo. Ao registrar uma compra, o custo pode virar despesa no financeiro.
 - **Material da sessão:** na agenda, o botão "Material" dá baixa de um lote ligado àquele cliente. Em "Ver usos" do lote dá para ver em quais clientes ele foi usado. O profissional só dá baixa nos próprios atendimentos.
 
+## Planos e cobrança (Stripe)
+
+| Plano | Mensal | Anual | O que libera |
+|---|---|---|---|
+| Teste grátis | 14 dias | | Tudo do Estúdio |
+| Solo | R$ 49 | R$ 490 | 1 profissional atendendo, agenda, link, ficha, financeiro (sem estoque) |
+| Estúdio | R$ 129 | R$ 1.290 | Até 5 profissionais, comissões, estoque, recepção |
+| Parceiro | R$ 249 | R$ 2.490 | Profissionais sem limite e tudo do Estúdio |
+
+- O dono assina na aba **Plano** do painel. Quem assina durante o teste só é cobrado quando o teste acaba.
+- Trocar de plano ajusta a mesma assinatura; o Stripe calcula a diferença.
+- Se o teste acabar sem assinatura, ou se a assinatura for encerrada, o link de agendamento sai do ar. Os dados continuam guardados.
+- Os limites valem no banco: o Solo não adiciona uma segunda pessoa atendendo nem usa o estoque.
+
+As funções de cobrança (`assinar`, `portal` e `stripe-webhook`) **já estão instaladas no Supabase**. O código delas não fica no GitHub: ele vem num arquivo separado (`tez-funcoes.zip`). Os preços no Stripe são criados sozinhos na primeira assinatura.
+
+Para ligar a cobrança (uma vez só):
+
+1. **Chave do Stripe:** no Stripe, vá em **Developers → API keys** e copie a **Secret key** (comece com a de teste, `sk_test_`). No Supabase, abra o projeto **tez** e vá em **Edge Functions → Secrets**. Crie `STRIPE_SECRET_KEY` com essa chave. Não cole essa chave em nenhum chat.
+2. **Webhook:** no Stripe, vá em **Developers → Webhooks → Add endpoint**.
+   - URL: `https://pegqaumiebuinhlpnlcz.supabase.co/functions/v1/stripe-webhook`
+   - Eventos: `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`.
+   - Copie o **Signing secret** (`whsec_...`) e crie no Supabase o secret `STRIPE_WEBHOOK_SECRET`.
+3. **Portal do cliente:** no Stripe, vá em **Settings → Billing → Customer portal** e salve a configuração. É o que abre o botão "Cartão, faturas e cancelamento".
+4. **Opcional, depois do Cloudflare:** crie o secret `SITE_URL` com o endereço do site, para o Stripe sempre voltar para ele depois do pagamento.
+5. **Teste:** assine com o cartão de teste `4242 4242 4242 4242`, qualquer data futura e qualquer CVC. Em alguns segundos o plano aparece na aba **Plano**.
+
 ## Segurança
 
 - A chave em `public/app/config.js` é a chave **pública** do Supabase. Ela pode ficar no site, porque o banco só deixa cada dono ver o próprio negócio.
@@ -87,7 +114,6 @@ O plano grátis do Supabase manda poucos e-mails por hora. Para testar mais ráp
 
 ## O que ainda não está nesta etapa
 
-- Cobrança dos planos (Stripe) e bloqueio quando o teste acaba. Hoje o link fica pausado sozinho quando o teste de 14 dias vence.
 - Sinal por Pix antes da sessão.
 - Lembretes automáticos no WhatsApp. Hoje o dono manda com 1 toque pelo botão WhatsApp da agenda.
 

@@ -1,6 +1,7 @@
 // Área do dono: entrar, configurar o negócio e acompanhar a agenda.
 import { auth, db } from './sb.js';
 import { AREAS, TEMAS, SUGESTOES, FICHAS, aplicaTema, marca, simbolo } from './temas.js';
+import { abaPlano, situacao } from './plano.js';
 import { abaFinanceiro, abaEstoque, modalConcluir, modalMaterial } from './negocio.js';
 import { esc, $, $$, dinheiro, lerDinheiro, duracao, hoje, somaDias, dataLonga, dataCurta, noFuso, mascaraZap, soDigitos, linkZap, slugDe, aviso, copiar, ocupado } from './util.js';
 
@@ -94,23 +95,25 @@ export async function telaPainel(app, params) {
   try { papel = await db.rpc('meu_papel'); } catch { /* menor acesso */ }
   aplicaTema(negocio.area);
   let aba = params.get('aba') || 'agenda';
-  const TODAS = [['agenda', 'Agenda'], ['link', 'Meu link'], ['financeiro', 'Financeiro'], ['estoque', 'Estoque'], ['equipe', 'Equipe'], ['servicos', 'Serviços'], ['horarios', 'Horários'], ['dados', 'Dados']];
+  const TODAS = [['agenda', 'Agenda'], ['link', 'Meu link'], ['financeiro', 'Financeiro'], ['estoque', 'Estoque'], ['equipe', 'Equipe'], ['servicos', 'Serviços'], ['horarios', 'Horários'], ['dados', 'Dados'], ['plano', 'Plano']];
   const PODE = { dono: TODAS.map((x) => x[0]), recepcao: ['agenda', 'link', 'estoque'], profissional: ['agenda'] };
-  const ABAS = TODAS.filter(([k]) => (PODE[papel] || PODE.profissional).includes(k));
+  const semEstoque = ['solo'].includes(negocio.plano);
+  const ABAS = TODAS.filter(([k]) => (PODE[papel] || PODE.profissional).includes(k) && !(k === 'estoque' && semEstoque));
   negocio.papel = papel;
   const teste = negocio.plano === 'teste';
   const diasTeste = Math.round((new Date(negocio.teste_ate + 'T12:00:00Z') - new Date(hoje() + 'T12:00:00Z')) / 864e5);
+  const sit = situacao(negocio, diasTeste);
   app.innerHTML = `<div class="painel">
     <header class="p-topo"><a href="/painel" class="logo-link">${marca(negocio.area, 20)}</a>
       <span class="p-nome">${esc(negocio.nome)}</span>
       <button type="button" class="btn-link" id="sair">Sair</button></header>
-    ${teste && papel === 'dono' ? `<p class="faixa">${diasTeste >= 0 ? `Teste grátis: ${diasTeste === 0 ? 'acaba hoje' : ''}${diasTeste ? `faltam ${diasTeste} ${diasTeste === 1 ? 'dia' : 'dias'}` : ''}. A cobrança dos planos chega na próxima etapa.` : 'O seu teste grátis acabou. O link de agendamento fica pausado até você escolher um plano.'}</p>` : ''}
+    ${papel === 'dono' && sit ? `<p class="faixa ${sit.tipo}">${esc(sit.txt)} ${aba !== 'plano' ? `<a href="/painel?aba=plano" data-link>${sit.acao}</a>` : ''}</p>` : ''}
     <nav class="p-abas" aria-label="Seções">${ABAS.map(([k, t]) => `<a href="/painel?aba=${k}" data-link ${k === aba ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
     <main class="p-corpo" id="corpo"><p class="carregando">Carregando…</p></main>
   </div>`;
   $('#sair', app).addEventListener('click', async () => { await auth.sair(); ir('/'); });
   const corpo = $('#corpo', app);
-  const telas = { agenda: abaAgenda, link: abaLink, financeiro: abaFinanceiro, estoque: abaEstoque, equipe: abaEquipe, servicos: abaServicos, horarios: abaHorarios, dados: abaDados };
+  const telas = { plano: abaPlano, agenda: abaAgenda, link: abaLink, financeiro: abaFinanceiro, estoque: abaEstoque, equipe: abaEquipe, servicos: abaServicos, horarios: abaHorarios, dados: abaDados };
   if (!ABAS.some(([k]) => k === aba)) aba = 'agenda';
   try { await (telas[aba] || abaAgenda)(corpo, negocio, params); }
   catch (e) { corpo.innerHTML = `<p class="erro">${esc(e.message)}</p>`; }
@@ -506,7 +509,7 @@ async function abaEquipe(corpo, n) {
       <fieldset><legend>Cor na agenda</legend><div class="cores">${CORES.map((c) => `<label><input type="radio" name="cor" value="${c}" ${c === p.cor ? 'checked' : ''}><span style="background:${c}"></span><i class="sr">${c}</i></label>`).join('')}</div></fieldset>
       <label class="check"><input type="checkbox" name="atende" ${p.atende ? 'checked' : ''}><span>Atende clientes (aparece no link)</span></label>
       <fieldset class="faz" ${p.atende ? '' : 'hidden'}><legend>Serviços que faz</legend>${servicos.map((s) => `<label class="check"><input type="checkbox" name="servico" value="${s.id}" ${faz.has(s.id) ? 'checked' : ''}><span>${esc(s.nome)}</span></label>`).join('') || '<p class="suave">Cadastre serviços na aba Serviços.</p>'}</fieldset>
-      <label class="campo"><span>Comissão (%)</span><input name="comissao" inputmode="decimal" value="${String(Number(p.comissao_pct) || 0).replace('.', ',')}"><small>Parte do valor de cada atendimento que fica com a pessoa.</small></label>
+      <label class="campo" ${n.plano === 'solo' ? 'hidden' : ''}><span>Comissão (%)</span><input name="comissao" inputmode="decimal" value="${String(Number(p.comissao_pct) || 0).replace('.', ',')}"><small>Parte do valor de cada atendimento que fica com a pessoa.</small></label>
       ${p.papel === 'dono' ? '' : `<label class="campo"><span>E-mail para acessar o painel (opcional)</span><input name="email" type="email" value="${esc(p.email || '')}" maxlength="120"><small>A pessoa cria a conta com este e-mail e entra direto na sua equipe.</small></label>`}
       <p class="erro" role="alert" hidden></p>
       <div class="onb-botoes">${!novo && p.papel !== 'dono' ? '<button type="button" class="btn sec" data-remover>Remover da equipe</button>' : ''}<button class="btn" type="submit">Salvar</button></div>

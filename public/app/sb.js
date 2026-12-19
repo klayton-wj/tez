@@ -28,6 +28,7 @@ const TRADUZ = [
 function mensagem(d, status) {
   const bruto = (d && (d.msg || d.error_description || d.message || d.error)) || '';
   if (d && d.code === 'P0001' && d.message) return d.message;
+  if (d && d.message && /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(d.message) && /[.!]$/.test(d.message) && !/[a-z]+_[a-z]+/.test(d.message)) return d.message;
   for (const [re, txt] of TRADUZ) if (re.test(bruto) || re.test(d?.details || '')) return txt;
   if (status === 401 || status === 403) return 'Sua sessão expirou. Entre de novo.';
   if (status === 429) return 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.';
@@ -107,4 +108,6 @@ export const db = {
   atualizar: (tabela, filtros, campos) => chamar(`/rest/v1/${tabela}?${q(filtros)}`, { method: 'PATCH', body: campos, headers: { Prefer: 'return=representation' } }),
   apagar: (tabela, filtros) => chamar(`/rest/v1/${tabela}?${q(filtros)}`, { method: 'DELETE' }),
   rpc: (nome, args = {}) => chamar(`/rest/v1/rpc/${nome}`, { method: 'POST', body: args }),
+  // funções do servidor (cobrança)
+  funcao: (nome, corpo = {}) => chamar(`/functions/v1/${nome}`, { method: 'POST', body: corpo }),
 };

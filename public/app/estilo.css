@@ -277,3 +277,19 @@ section[aria-live] { margin-top: 18px; }
 .chip.ruim { background: transparent; border: 1px solid var(--perigo); color: var(--perigo); }
 .chip.vence { background: var(--acc-soft); color: var(--tinta); }
 .usados { margin: 6px 0 10px; }
+
+/* plano */
+.faixa.erro { background: transparent; border: 1px solid var(--perigo); }
+.faixa a { color: var(--acc); font-weight: 700; margin-left: 4px; }
+.periodo { max-width: 420px; margin: 16px 0; }
+.planos { display: grid; gap: 12px; }
+@media (min-width: 760px) { .planos { grid-template-columns: repeat(3, 1fr); } }
+.plano { background: var(--sup); border: 1px solid var(--linha); border-radius: var(--r-card); padding: 18px; display: flex; flex-direction: column; gap: 4px; }
+.plano.destaque { border: 2px solid var(--acc); }
+.plano.atual { border-color: var(--acc); background: var(--acc-soft); }
+.preco { margin: 8px 0 0; }
+.preco b { font-size: 30px; line-height: 36px; font-weight: 800; letter-spacing: -0.02em; }
+.preco span { color: var(--suave); }
+.lista-plano { list-style: none; padding: 0; margin: 10px 0 14px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; flex: 1; }
+.lista-plano li { padding-left: 22px; position: relative; }
+.lista-plano li::before { content: '✓'; position: absolute; left: 0; color: var(--acc); font-weight: 800; }
