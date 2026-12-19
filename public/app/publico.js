@@ -31,17 +31,24 @@ export async function telaAgendar(app, slug) {
   const fuso = 'America/Sao_Paulo';
   const hj = hoje(fuso);
   const ultimo = somaDias(hj, n.dias_a_frente);
-  const st = { servico: n.servicos[0] || null, data: null, hora: null, mes: hj.slice(0, 7), horas: null, passo: 'horario' };
+  const st = { servico: n.servicos[0] || null, pro: null, data: null, hora: null, mes: hj.slice(0, 7), horas: null, passo: 'horario' };
+  // profissionais que fazem o serviço escolhido; dias abertos de quem pode atender
+  const prosDo = () => (st.servico ? n.profissionais.filter((p) => p.servicos.includes(st.servico.id)) : []);
+  const diasAbertos = () => {
+    const ps = st.pro ? n.profissionais.filter((p) => p.id === st.pro) : prosDo();
+    return new Set(ps.flatMap((p) => p.dias));
+  };
 
   const passoHorario = () => {
     const [ano, mes] = st.mes.split('-').map(Number);
     const primeiro = `${st.mes}-01`;
     const nDias = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
     const vazios = diaSemana(primeiro);
+    const abertos = diasAbertos(); const pros = prosDo();
     let dias = '<span></span>'.repeat(vazios);
     for (let d = 1; d <= nDias; d++) {
       const iso = `${st.mes}-${String(d).padStart(2, '0')}`;
-      const aberto = iso >= hj && iso <= ultimo && n.dias_abertos.includes(diaSemana(iso));
+      const aberto = iso >= hj && iso <= ultimo && abertos.has(diaSemana(iso));
       const sel = iso === st.data;
       dias += `<button type="button" class="dia${sel ? ' sel' : ''}" data-dia="${iso}" ${aberto ? '' : 'disabled'} aria-pressed="${sel}" aria-label="${d} de ${MESES[mes - 1]}${aberto ? '' : ', fechado'}">${d}</button>`;
     }
@@ -58,6 +65,10 @@ export async function telaAgendar(app, slug) {
         ${n.servicos.map((s) => `<label class="servico${st.servico?.id === s.id ? ' sel' : ''}"><input type="radio" name="servico" value="${s.id}" ${st.servico?.id === s.id ? 'checked' : ''}>
           <span class="radio"></span><span class="s-nome"><b>${esc(s.nome)}</b><small>${duracao(s.duracao_min)}${s.descricao ? ' · ' + esc(s.descricao) : ''}</small></span><span class="s-preco">${dinheiro(s.preco_centavos)}</span></label>`).join('')}
       </fieldset>` : '<p class="caixa">Este negócio ainda não cadastrou serviços. Fale com ele pelo WhatsApp.</p>'}
+      ${pros.length > 1 ? `<fieldset class="servicos pros"><legend>Com quem?</legend>
+        <label class="servico${!st.pro ? ' sel' : ''}"><input type="radio" name="pro" value="" ${!st.pro ? 'checked' : ''}><span class="radio"></span><span class="s-nome"><b>Qualquer profissional</b><small>Mostra mais horários livres</small></span></label>
+        ${pros.map((p) => `<label class="servico${st.pro === p.id ? ' sel' : ''}"><input type="radio" name="pro" value="${p.id}" ${st.pro === p.id ? 'checked' : ''}><span class="radio"></span><span class="s-nome"><b><i class="bolinha" style="background:${esc(p.cor)}"></i>${esc(p.nome)}</b></span></label>`).join('')}
+      </fieldset>` : ''}
       <section class="cal" aria-label="Escolha o dia">
         <div class="cal-topo"><b>${MESES[mes - 1][0].toUpperCase() + MESES[mes - 1].slice(1)} de ${ano}</b>
           <span><button type="button" class="ico" data-mes="-1" ${podeVoltar ? '' : 'disabled'} aria-label="Mês anterior">‹</button><button type="button" class="ico" data-mes="1" ${podeIr ? '' : 'disabled'} aria-label="Próximo mês">›</button></span></div>
@@ -73,7 +84,7 @@ export async function telaAgendar(app, slug) {
   const passoCadastro = () => `<main class="pub">
       <button type="button" class="voltar" id="voltar">‹ Trocar horário</button>
       <h1>Seus dados</h1>
-      <p class="suave">${esc(st.servico.nome)} · ${esc(dataLonga(st.data))} às ${st.hora}</p>
+      <p class="suave">${esc(st.servico.nome)}${st.pro ? ' com ' + esc(n.profissionais.find((p) => p.id === st.pro)?.nome || '') : ''} · ${esc(dataLonga(st.data))} às ${st.hora}</p>
       <form id="cad" class="form" novalidate>
         <label class="campo"><span>Nome completo</span><input name="nome" autocomplete="name" required minlength="3" maxlength="80"></label>
         <label class="campo"><span>WhatsApp com DDD</span><input name="whatsapp" inputmode="tel" autocomplete="tel" required placeholder="(11) 91234-5678"><small>${esc(TEXTOS[n.area].equipe[0].toUpperCase() + TEXTOS[n.area].equipe.slice(1))} usa esse número para confirmar e lembrar o seu horário.</small></label>
@@ -92,9 +103,9 @@ export async function telaAgendar(app, slug) {
 
   const buscaHoras = async () => {
     st.horas = null; desenha();
-    const pedido = st.data + st.servico.id; st._pedido = pedido;
+    const pedido = st.data + st.servico.id + st.pro; st._pedido = pedido;
     try {
-      const r = await db.rpc('horarios_livres', { p_slug: slug, p_servico: st.servico.id, p_data: st.data });
+      const r = await db.rpc('horarios_livres', { p_slug: slug, p_servico: st.servico.id, p_data: st.data, p_profissional: st.pro });
       if (st._pedido !== pedido) return;
       st.horas = (r || []).map((x) => (typeof x === 'string' ? x : x.horarios_livres));
     } catch (e) { st.horas = []; }
@@ -102,8 +113,15 @@ export async function telaAgendar(app, slug) {
   };
 
   function ligaHorario() {
+    $$('input[name=pro]', app).forEach((r) => r.addEventListener('change', () => {
+      st.pro = r.value || null; st.hora = null;
+      if (st.data && !diasAbertos().has(diaSemana(st.data))) st.data = null;
+      if (st.data) buscaHoras(); else desenha();
+    }));
     $$('input[name=servico]', app).forEach((r) => r.addEventListener('change', () => {
       st.servico = n.servicos.find((s) => s.id === r.value); st.hora = null;
+      if (st.pro && !prosDo().some((p) => p.id === st.pro)) st.pro = null;
+      if (st.data && !diasAbertos().has(diaSemana(st.data))) st.data = null;
       if (st.data) buscaHoras(); else desenha();
     }));
     $$('[data-mes]', app).forEach((b) => b.addEventListener('click', () => {
@@ -137,7 +155,7 @@ export async function telaAgendar(app, slug) {
       await ocupado(f.querySelector('button[type=submit]'), async () => {
         try {
           const r = await db.rpc('agendar', { p_slug: slug, p_servico: st.servico.id, p_data: st.data, p_hora: st.hora,
-            p_nome: f.nome.value.trim(), p_whatsapp: f.whatsapp.value, p_email: f.email.value.trim() || null, p_nascimento: nasc, p_aceite: true });
+            p_nome: f.nome.value.trim(), p_whatsapp: f.whatsapp.value, p_email: f.email.value.trim() || null, p_nascimento: nasc, p_aceite: true, p_profissional: st.pro });
           history.pushState(null, '', '/a/' + r.codigo);
           telaAgendamento(app, r.codigo);
         } catch (e) {
@@ -177,7 +195,7 @@ export async function telaAgendamento(app, codigo) {
       <p class="suave">${aberto ? `Seu horário em ${esc(n.nome)} está reservado. Guarde este link: é por ele que você vê o seu horário.` : 'Se precisar de um novo horário, fale com o negócio pelo WhatsApp.'}</p></div>
     <section class="card resumo" aria-label="Resumo">
       <div class="data-box"><span>${esc(dataCurta(data).split(',')[0])}</span><b>${data.slice(8)}</b><span>${MESES[Number(data.slice(5, 7)) - 1].slice(0, 3)}</span></div>
-      <div><p class="r1">${hora} · ${esc(a.servico)}</p><p class="suave">${duracao(a.duracao_min)} · ${dinheiro(a.preco_centavos)}</p>
+      <div><p class="r1">${hora} · ${esc(a.servico)}</p>${a.profissional && a.profissional !== 'Eu' ? `<p class="suave">com ${esc(a.profissional)}</p>` : ''}<p class="suave">${duracao(a.duracao_min)} · ${dinheiro(a.preco_centavos)}</p>
       ${n.endereco || n.bairro ? `<p class="suave">${esc([n.endereco, n.bairro, n.cidade].filter(Boolean).join(' · '))}</p>` : ''}</div>
     </section>
     ${aberto ? `<section class="card"><h2 class="h3">Antes do seu horário</h2>

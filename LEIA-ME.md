@@ -10,7 +10,7 @@ Agenda, link de agendamento e ficha de anamnese para clínicas de estética, mic
 | `public/inicio.html`, `clinica.html`, `micro.html`, `tatuagem.html`, `piercing.html` | Entrada do site e as páginas de cada área. |
 | `public/app/` | O app: cadastro do dono, painel, link de agendamento do cliente e ficha. |
 | `public/prototipo/` | Protótipo clicável de todas as telas desenhadas, com dados de exemplo. |
-| `banco/01_inicio.sql` | Tabelas e regras do banco. Já está aplicado no projeto Supabase `tez`. |
+| `banco/` | Tabelas e regras do banco, em ordem (01, 02...). Todos já estão aplicados no projeto Supabase `tez`. |
 | `wrangler.jsonc` | Configuração do Cloudflare. |
 
 ## Endereços do site
@@ -53,6 +53,14 @@ O plano grátis do Supabase manda poucos e-mails por hora. Para testar mais ráp
 3. Abra o link em outro aparelho ou numa aba anônima. Agende como cliente, preencha a ficha e assine.
 4. Volte ao painel: o horário aparece na agenda com a ficha assinada.
 
+## Equipe
+
+- O dono adiciona pessoas na aba **Equipe**: nome, cor, função, comissão, serviços que faz e, se quiser, um e-mail.
+- Com e-mail, a pessoa cria a conta em `/entrar?convite=1` usando esse mesmo e-mail e entra direto na equipe.
+- **Profissional** vê só a própria agenda e as fichas dos próprios clientes. **Recepção** vê a agenda de todos. Só o **dono** mexe em equipe, serviços, horários e dados.
+- Cada profissional tem os próprios horários. No link, o cliente escolhe com quem quer agendar ou deixa "Qualquer profissional".
+- Dois profissionais podem atender no mesmo horário; o mesmo profissional nunca fica com dois horários sobrepostos.
+
 ## Segurança
 
 - A chave em `public/app/config.js` é a chave **pública** do Supabase. Ela pode ficar no site, porque o banco só deixa cada dono ver o próprio negócio.
@@ -67,7 +75,7 @@ O plano grátis do Supabase manda poucos e-mails por hora. Para testar mais ráp
 - Cobrança dos planos (Stripe) e bloqueio quando o teste acaba. Hoje o link fica pausado sozinho quando o teste de 14 dias vence.
 - Sinal por Pix antes da sessão.
 - Lembretes automáticos no WhatsApp. Hoje o dono manda com 1 toque pelo botão WhatsApp da agenda.
-- Equipe com vários profissionais e comissões, financeiro e estoque (estão no protótipo).
+- Financeiro e estoque (estão no protótipo).
 - Remarcação e cancelamento pelo próprio cliente.
 
 ## Observação sobre o Supabase
