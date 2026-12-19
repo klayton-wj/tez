@@ -67,6 +67,25 @@ O plano grátis do Supabase manda poucos e-mails por hora. Para testar mais ráp
 3. Abra o link em outro aparelho ou numa aba anônima. Agende como cliente, preencha a ficha e assine.
 4. Volte ao painel: o horário aparece na agenda com a ficha assinada.
 
+## Cadastro com código e senha forte
+
+- Ao criar a conta, a pessoa recebe um **código de 6 números** no e-mail e digita no app para confirmar. Pode pedir outro código depois de 60 segundos.
+- **Esqueci a senha:** a pessoa recebe outro código de 6 números, digita e cria uma senha nova.
+- A senha precisa ter 8 ou mais caracteres, com maiúscula, minúscula e número. O app mostra a força da senha enquanto a pessoa digita e tem um botão de olho para ver o que foi digitado.
+- O app recusa senhas fáceis (sequências, repetições, partes do e-mail) e senhas que já apareceram em vazamentos, consultando o serviço gratuito **Have I Been Pwned**. Só os 5 primeiros caracteres de um código da senha saem do aparelho; a senha em si nunca é enviada.
+
+Para ligar no Supabase (projeto **tez**), uma vez só:
+
+1. **Authentication → Sign In / Providers → Email:**
+   - **Confirm email:** ligado.
+   - **Email OTP length:** 6.
+   - **Minimum password length:** 8.
+   - **Password requirements:** "Lowercase, uppercase letters and digits".
+2. **Authentication → Emails → Templates:**
+   - Em **Confirm signup**, troque o assunto para `Seu código da Tez Agência` e cole o conteúdo de `supabase-emails/confirmar-cadastro.html`.
+   - Em **Reset password**, troque o assunto para `Código para criar uma senha nova` e cole o conteúdo de `supabase-emails/recuperar-senha.html`.
+3. **Authentication → Emails → SMTP Settings:** o envio padrão do Supabase só entrega e-mails para os membros da sua equipe no Supabase e manda poucos por hora. Para clientes de verdade, ligue um serviço de e-mail (Resend ou Brevo têm plano grátis) e preencha os dados de SMTP dele aqui.
+
 ## Equipe
 
 - O dono adiciona pessoas na aba **Equipe**: nome, cor, função, comissão, serviços que faz e, se quiser, um e-mail.

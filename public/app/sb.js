@@ -20,6 +20,9 @@ const TRADUZ = [
   [/password should be at least/i, 'A senha precisa ter pelo menos 8 caracteres.'],
   [/email not confirmed/i, 'Confirme o seu e-mail pelo link que enviamos antes de entrar.'],
   [/unable to validate email|invalid format/i, 'Confira o e-mail digitado.'],
+  [/token has expired|otp.*expired|invalid.*otp|token.*invalid/i, 'Código errado ou vencido. Confira os 6 números ou peça um novo.'],
+  [/weak.?password|password.*(characters|contain)/i, 'Senha fraca. Use pelo menos 8 caracteres, com letra maiúscula, minúscula e número.'],
+  [/same_password|should be different/i, 'A senha nova precisa ser diferente da anterior.'],
   [/rate limit|too many/i, 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.'],
   [/negocios_slug_key/i, 'Esse endereço de link já está em uso. Escolha outro.'],
   [/negocios_dono_key/i, 'Esta conta já tem um negócio cadastrado.'],
@@ -85,6 +88,11 @@ export const auth = {
   async entrar(email, senha) {
     guardaSessao(await chamar('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password: senha }, auth: false }));
   },
+  // confirma o código de 6 dígitos que chegou no e-mail (tipo: 'signup' ou 'recovery') e já entra na conta
+  async verificar(email, codigo, tipo) {
+    guardaSessao(await chamar('/auth/v1/verify', { method: 'POST', body: { type: tipo, email, token: codigo }, auth: false }));
+  },
+  async reenviar(email) { await chamar('/auth/v1/resend', { method: 'POST', body: { type: 'signup', email }, auth: false }); },
   async esqueci(email, voltarPara) {
     await chamar('/auth/v1/recover?redirect_to=' + encodeURIComponent(voltarPara), { method: 'POST', body: { email }, auth: false });
   },

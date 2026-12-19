@@ -2,6 +2,7 @@
 import { auth, db } from './sb.js';
 import { AREAS, TEMAS, SUGESTOES, FICHAS, aplicaTema, marca, simbolo } from './temas.js';
 import { abaPlano, situacao } from './plano.js';
+import { campoSenha, ligaSenha, confereSenhaNova } from './senha.js';
 import { abaFinanceiro, abaEstoque, modalConcluir, modalMaterial } from './negocio.js';
 import { BASE } from './config.js';
 import { caminho, endereco, esc, $, $$, dinheiro, lerDinheiro, duracao, hoje, somaDias, dataLonga, dataCurta, noFuso, mascaraZap, soDigitos, linkZap, slugDe, aviso, copiar, ocupado } from './util.js';
@@ -11,70 +12,156 @@ const linkDe = (slug) => endereco(`/e/${slug}`);
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const DURACOES = [15, 20, 30, 40, 45, 50, 60, 75, 90, 120, 150, 180, 240, 300, 360, 480];
 
-// ---------------- Entrar e criar conta ----------------
-export function telaEntrar(app, params) {
+// ---------------- Entrar, criar conta e recuperar senha ----------------
+// Cadastro e recuperação usam um código de 6 dígitos enviado por e-mail.
+export function telaEntrar(app, params, inicio = {}) {
   const area = AREAS.includes(params.get('area')) ? params.get('area') : null;
   if (area) sessionStorage.setItem('tez.area', area);
   aplicaTema(area || 'master');
-  if (auth.sessao()) return ir('/painel');
-  let modo = params.get('modo') === 'entrar' ? 'entrar' : 'criar';
+  if (auth.sessao() && !inicio.etapa) return ir('/painel');
   const convite = params.has('convite');
-  const desenha = (msg) => {
-    app.innerHTML = `<main class="entrar">
-      <a href="/" class="logo-link">${marca(area || 'master', 24)}</a>
-      ${msg ? `<div class="caixa">${msg}</div>` : `
-      <h1>${convite ? (modo === 'criar' ? 'Crie sua conta na equipe' : 'Entrar na sua conta') : modo === 'criar' ? 'Comece seus 14 dias grátis' : 'Entrar na sua conta'}</h1>
-      <p class="suave">${convite ? 'Você foi convidado para uma equipe. Use o mesmo e-mail em que recebeu o convite.' : modo === 'criar' ? 'Sem cartão. Em 5 minutos o seu link de agendamento está no ar.' : 'Use o e-mail e a senha que você cadastrou.'}</p>
-      <div class="abas" role="tablist"><button role="tab" aria-selected="${modo === 'criar'}" data-modo="criar">Criar conta</button><button role="tab" aria-selected="${modo === 'entrar'}" data-modo="entrar">Já tenho conta</button></div>
+  const st = { modo: params.get('modo') === 'entrar' ? 'entrar' : 'criar', etapa: 'form', email: '', tipo: 'signup', espera: 0, ...inicio };
+  let relogio = null;
+
+  const topo = `<a href="/" class="logo-link">${marca(area || 'master', 24)}</a>`;
+  const telas = {
+    form: () => `
+      <h1>${convite ? (st.modo === 'criar' ? 'Crie sua conta na equipe' : 'Entrar na sua conta') : st.modo === 'criar' ? 'Comece seus 14 dias grátis' : 'Entrar na sua conta'}</h1>
+      <p class="suave">${convite ? 'Você foi convidado para uma equipe. Use o mesmo e-mail em que recebeu o convite.' : st.modo === 'criar' ? 'Sem cartão. Em 5 minutos o seu link de agendamento está no ar.' : 'Use o e-mail e a senha que você cadastrou.'}</p>
+      <div class="abas" role="tablist"><button type="button" role="tab" aria-selected="${st.modo === 'criar'}" data-modo="criar">Criar conta</button><button type="button" role="tab" aria-selected="${st.modo === 'entrar'}" data-modo="entrar">Já tenho conta</button></div>
       <form id="f" class="form" novalidate>
-        <label class="campo"><span>E-mail</span><input name="email" type="email" autocomplete="email" required></label>
-        <label class="campo"><span>Senha</span><input name="senha" type="password" autocomplete="${modo === 'criar' ? 'new-password' : 'current-password'}" required minlength="8">${modo === 'criar' ? '<small>Pelo menos 8 caracteres.</small>' : ''}</label>
+        <label class="campo"><span>E-mail</span><input name="email" type="email" autocomplete="email" value="${esc(st.email)}" required></label>
+        ${st.modo === 'criar' ? campoSenha({ rotulo: 'Crie uma senha', nova: true, auto: 'new-password' }) : campoSenha({ rotulo: 'Senha' })}
         <p class="erro" id="erro" role="alert" hidden></p>
-        <button class="btn largo" type="submit">${modo === 'criar' ? 'Criar conta' : 'Entrar'}</button>
-        ${modo === 'entrar' ? '<button type="button" class="btn-link" id="esqueci">Esqueci a senha</button>' : ''}
-      </form>`}
-    </main>`;
-    $$('[data-modo]', app).forEach((b) => b.addEventListener('click', () => { modo = b.dataset.modo; desenha(); }));
-    const f = $('#f', app); if (!f) return;
-    const erro = $('#erro', app);
+        <button class="btn largo" type="submit">${st.modo === 'criar' ? 'Criar conta' : 'Entrar'}</button>
+        ${st.modo === 'entrar' ? '<button type="button" class="btn-link" id="esqueci">Esqueci a senha</button>' : '<p class="suave pequeno">Vamos mandar um código de 6 números para o seu e-mail para confirmar a conta.</p>'}
+      </form>`,
+    esqueci: () => `
+      <h1>Recuperar a senha</h1>
+      <p class="suave">Escreva o e-mail da sua conta. Vamos mandar um código de 6 números para você criar uma senha nova.</p>
+      <form id="f" class="form" novalidate>
+        <label class="campo"><span>E-mail</span><input name="email" type="email" autocomplete="email" value="${esc(st.email)}"></label>
+        <p class="erro" id="erro" role="alert" hidden></p>
+        <button class="btn largo" type="submit">Enviar código</button>
+        <button type="button" class="btn-link" data-voltar>Voltar para entrar</button>
+      </form>`,
+    codigo: () => `
+      <h1>Digite o código</h1>
+      <p class="suave">Mandamos um código de 6 números para <b>${esc(st.email)}</b>. Ele vale por 1 hora. Se não aparecer, confira a caixa de spam.</p>
+      <form id="f" class="form" novalidate>
+        <label class="campo"><span>Código de 6 números</span><input name="codigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="······"></label>
+        <p class="erro" id="erro" role="alert" hidden></p>
+        <button class="btn largo" type="submit">${st.tipo === 'signup' ? 'Confirmar e entrar' : 'Continuar'}</button>
+        <button type="button" class="btn-link" id="reenviar" ${st.espera > 0 ? 'disabled' : ''}>${st.espera > 0 ? `Reenviar código em ${st.espera}s` : 'Reenviar código'}</button>
+        <button type="button" class="btn-link" data-voltar>Usar outro e-mail</button>
+      </form>`,
+    nova: () => `
+      <h1>Crie uma senha nova</h1>
+      <p class="suave">Depois disso você já entra no painel.</p>
+      <form id="f" class="form" novalidate>
+        ${campoSenha({ rotulo: 'Senha nova', nova: true, auto: 'new-password' })}
+        <p class="erro" id="erro" role="alert" hidden></p>
+        <button class="btn largo" type="submit">Salvar senha e entrar</button>
+      </form>`,
+    aviso: () => `<div class="caixa">${st.aviso}</div>`,
+  };
+
+  const contagem = (seg) => {
+    st.espera = seg; clearInterval(relogio);
+    relogio = setInterval(() => {
+      st.espera--; const b = $('#reenviar', app);
+      if (!b) return clearInterval(relogio);
+      if (st.espera <= 0) { clearInterval(relogio); b.disabled = false; b.textContent = 'Reenviar código'; } else b.textContent = `Reenviar código em ${st.espera}s`;
+    }, 1000);
+  };
+  const vaiCodigo = (tipo) => { st.tipo = tipo; st.etapa = 'codigo'; st.espera = 60; desenha(); contagem(60); $('input[name=codigo]', app)?.focus(); };
+
+  const desenha = () => {
+    app.innerHTML = `<main class="entrar">${topo}${telas[st.etapa]()}</main>`;
+    const f = $('#f', app); const erro = $('#erro', app);
     const falha = (m, el) => { erro.textContent = m; erro.hidden = false; el?.focus(); };
-    $('#esqueci', app)?.addEventListener('click', async () => {
-      if (!f.email.checkValidity() || !f.email.value) return falha('Escreva o seu e-mail acima e toque em "Esqueci a senha" de novo.', f.email);
-      try { await auth.esqueci(f.email.value.trim(), endereco('/painel')); desenha(`Se existir uma conta com <b>${esc(f.email.value)}</b>, enviamos um link para criar uma senha nova. Confira também a caixa de spam.`); }
-      catch (e) { falha(e.message); }
-    });
-    f.addEventListener('submit', async (ev) => {
-      ev.preventDefault(); erro.hidden = true;
-      if (!f.email.value || !f.email.checkValidity()) return falha('Confira o e-mail.', f.email);
-      if (f.senha.value.length < 8) return falha('A senha precisa ter pelo menos 8 caracteres.', f.senha);
-      await ocupado(f.querySelector('[type=submit]'), async () => {
-        try {
-          if (modo === 'criar') {
-            const r = await auth.criarConta(f.email.value.trim(), f.senha.value, endereco('/painel'));
-            if (r.logado) return ir('/painel');
-            desenha(`Enviamos um link de confirmação para <b>${esc(f.email.value)}</b>. Abra o e-mail e toque no link para continuar. Confira também a caixa de spam.`);
-          } else { await auth.entrar(f.email.value.trim(), f.senha.value); ir('/painel'); }
-        } catch (e) { falha(e.message); }
+    $$('[data-modo]', app).forEach((b) => b.addEventListener('click', () => { st.email = f?.email?.value || st.email; st.modo = b.dataset.modo; desenha(); }));
+    $$('[data-voltar]', app).forEach((b) => b.addEventListener('click', () => { st.etapa = 'form'; st.modo = 'entrar'; desenha(); }));
+    if (!f) return;
+    ligaSenha(app, () => f.email?.value || st.email);
+
+    if (st.etapa === 'form') {
+      $('#esqueci', app)?.addEventListener('click', () => { st.email = f.email.value.trim(); st.etapa = 'esqueci'; desenha(); });
+      f.addEventListener('submit', async (ev) => {
+        ev.preventDefault(); erro.hidden = true;
+        const email = f.email.value.trim().toLowerCase(); st.email = email;
+        if (!email || !f.email.checkValidity()) return falha('Confira o e-mail.', f.email);
+        await ocupado(f.querySelector('[type=submit]'), async () => {
+          try {
+            if (st.modo === 'criar') {
+              const problema = await confereSenhaNova(f.senha.value, email);
+              if (problema) return falha(problema, f.senha);
+              const r = await auth.criarConta(email, f.senha.value, endereco('/painel'));
+              if (r.logado) return ir('/painel');
+              vaiCodigo('signup');
+            } else {
+              if (!f.senha.value) return falha('Escreva a sua senha.', f.senha);
+              await auth.entrar(email, f.senha.value); ir('/painel');
+            }
+          } catch (e) {
+            if (/Confirme o seu e-mail/.test(e.message)) {
+              erro.innerHTML = `${esc(e.message)} <button type="button" class="btn-link" id="mandar">Receber um código novo</button>`; erro.hidden = false;
+              $('#mandar', app).addEventListener('click', async () => { try { await auth.reenviar(email); vaiCodigo('signup'); } catch (x) { falha(x.message); } });
+            } else falha(e.message);
+          }
+        });
       });
-    });
+    }
+
+    if (st.etapa === 'esqueci') {
+      f.addEventListener('submit', async (ev) => {
+        ev.preventDefault(); erro.hidden = true;
+        const email = f.email.value.trim().toLowerCase(); st.email = email;
+        if (!email || !f.email.checkValidity()) return falha('Confira o e-mail.', f.email);
+        await ocupado(f.querySelector('[type=submit]'), async () => {
+          try { await auth.esqueci(email, endereco('/painel')); vaiCodigo('recovery'); } catch (e) { falha(e.message); }
+        });
+      });
+    }
+
+    if (st.etapa === 'codigo') {
+      const inp = f.codigo;
+      inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 6); if (inp.value.length === 6) f.requestSubmit(); });
+      $('#reenviar', app).addEventListener('click', async (ev) => {
+        try { st.tipo === 'signup' ? await auth.reenviar(st.email) : await auth.esqueci(st.email, endereco('/painel')); aviso('Código reenviado.'); contagem(60); ev.target.disabled = true; }
+        catch (e) { falha(e.message); }
+      });
+      f.addEventListener('submit', async (ev) => {
+        ev.preventDefault(); erro.hidden = true;
+        if (!/^\d{6}$/.test(inp.value)) return falha('Digite os 6 números do código.', inp);
+        await ocupado(f.querySelector('[type=submit]'), async () => {
+          try {
+            await auth.verificar(st.email, inp.value, st.tipo);
+            clearInterval(relogio);
+            if (st.tipo === 'recovery') { st.etapa = 'nova'; desenha(); $('input[name=senha]', app)?.focus(); }
+            else { aviso('E-mail confirmado.'); ir('/painel'); }
+          } catch (e) { inp.value = ''; falha(e.message, inp); }
+        });
+      });
+    }
+
+    if (st.etapa === 'nova') {
+      f.addEventListener('submit', async (ev) => {
+        ev.preventDefault(); erro.hidden = true;
+        await ocupado(f.querySelector('[type=submit]'), async () => {
+          const problema = await confereSenhaNova(f.senha.value, st.email || auth.usuario()?.email || '');
+          if (problema) return falha(problema, f.senha);
+          try { await auth.novaSenha(f.senha.value); aviso('Senha salva.'); ir('/painel'); } catch (e) { falha(e.message); }
+        });
+      });
+    }
   };
   desenha();
 }
 
+// quem chega pelo link antigo de "redefinir senha" do e-mail
 export function telaNovaSenha(app) {
-  aplicaTema('master');
-  app.innerHTML = `<main class="entrar"><a href="/" class="logo-link">${marca('master', 24)}</a><h1>Crie uma senha nova</h1>
-    <form id="f" class="form" novalidate><label class="campo"><span>Senha nova</span><input name="senha" type="password" autocomplete="new-password" minlength="8"><small>Pelo menos 8 caracteres.</small></label>
-    <p class="erro" id="erro" role="alert" hidden></p><button class="btn largo" type="submit">Salvar senha</button></form></main>`;
-  const f = $('#f', app);
-  f.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    if (f.senha.value.length < 8) { $('#erro', app).textContent = 'A senha precisa ter pelo menos 8 caracteres.'; $('#erro', app).hidden = false; return; }
-    await ocupado(f.querySelector('[type=submit]'), async () => {
-      try { await auth.novaSenha(f.senha.value); aviso('Senha salva.'); ir('/painel'); }
-      catch (e) { $('#erro', app).textContent = e.message; $('#erro', app).hidden = false; }
-    });
-  });
+  telaEntrar(app, new URLSearchParams(), { etapa: 'nova', email: auth.usuario()?.email || '' });
 }
 
 // ---------------- Painel ----------------

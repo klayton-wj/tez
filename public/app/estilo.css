@@ -293,3 +293,23 @@ section[aria-live] { margin-top: 18px; }
 .lista-plano { list-style: none; padding: 0; margin: 10px 0 14px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; flex: 1; }
 .lista-plano li { padding-left: 22px; position: relative; }
 .lista-plano li::before { content: '✓'; position: absolute; left: 0; color: var(--acc); font-weight: 800; }
+
+/* senha e código */
+.campo-senha > label { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--suave); }
+.senha-caixa { position: relative; }
+.senha-caixa input { min-height: 50px; width: 100%; padding: 0 52px 0 14px; border-radius: var(--r-campo); border: 1px solid var(--linha); background: var(--sup); font-size: 16px; }
+.senha-caixa input:focus { outline: 2px solid var(--acc); border-color: transparent; }
+.olho { position: absolute; right: 3px; top: 3px; width: 44px; height: 44px; border: 0; background: transparent; color: var(--suave); border-radius: 999px; cursor: pointer; display: grid; place-items: center; }
+.olho:hover { color: var(--tinta); }
+.medidor { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 4px; }
+.medidor i { height: 5px; border-radius: 9px; background: var(--linha); }
+.campo-senha[data-nivel="1"] .medidor i:nth-child(-n+1) { background: var(--perigo); }
+.campo-senha[data-nivel="2"] .medidor i:nth-child(-n+2) { background: #d9ae5c; }
+.campo-senha[data-nivel="3"] .medidor i:nth-child(-n+3) { background: #5dbb8e; }
+.campo-senha[data-nivel="4"] .medidor i { background: #23a06a; }
+.nivel { margin: 0; color: var(--suave); min-height: 18px; }
+.regras { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; font-size: 13px; color: var(--suave); }
+.regras li::before { content: '○'; margin-right: 6px; }
+.regras li.ok { color: var(--tinta); }
+.regras li.ok::before { content: '✓'; color: var(--acc); font-weight: 800; }
+.codigo { font: 700 28px/1 Inter, system-ui, sans-serif; letter-spacing: 0.5em; text-align: center; padding: 0 0 0 0.5em; min-height: 60px; font-variant-numeric: tabular-nums; }
