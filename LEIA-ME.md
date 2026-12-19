@@ -1,0 +1,75 @@
+# Tez Agência
+
+Agenda, link de agendamento e ficha de anamnese para clínicas de estética, micropigmentação, tatuagem e body piercing.
+
+## O que tem aqui
+
+| Pasta | O que é |
+|---|---|
+| `public/` | O site inteiro. O Cloudflare publica esta pasta. |
+| `public/inicio.html`, `clinica.html`, `micro.html`, `tatuagem.html`, `piercing.html` | Entrada do site e as páginas de cada área. |
+| `public/app/` | O app: cadastro do dono, painel, link de agendamento do cliente e ficha. |
+| `public/prototipo/` | Protótipo clicável de todas as telas desenhadas, com dados de exemplo. |
+| `banco/01_inicio.sql` | Tabelas e regras do banco. Já está aplicado no projeto Supabase `tez`. |
+| `wrangler.jsonc` | Configuração do Cloudflare. |
+
+## Endereços do site
+
+| Endereço | Tela |
+|---|---|
+| `/` ou `/inicio` | Escolha da área |
+| `/clinica`, `/micro`, `/tatuagem`, `/piercing` | Página de cada área |
+| `/entrar` | Criar conta ou entrar |
+| `/painel` | Painel do dono: primeira configuração, agenda, link, serviços, horários e dados |
+| `/e/nome-do-negocio` | Link de agendamento que o dono manda para os clientes |
+| `/a/codigo` | Horário do cliente: ficha de anamnese e confirmação |
+| `/prototipo/` | Protótipo clicável |
+
+## Colocar no ar (uma vez só)
+
+### 1. Cloudflare
+
+1. Abra o painel do Cloudflare e vá em **Workers & Pages → Create → Import a repository**.
+2. Escolha o repositório **klayton-wj/tez**.
+3. Deixe o **Build command** vazio. O **Deploy command** fica `npx wrangler deploy`.
+4. Clique em **Deploy**. O endereço vai ser parecido com `https://tez.SEU-USUARIO.workers.dev`.
+
+Depois disso, cada atualização enviada para o GitHub vai ao ar sozinha.
+
+### 2. Supabase: endereço de volta do e-mail
+
+Sem este passo, o link de confirmação do e-mail leva para um endereço errado.
+
+1. No Supabase, abra o projeto **tez** e vá em **Authentication → URL Configuration**.
+2. Em **Site URL**, coloque o endereço do Cloudflare, por exemplo `https://tez.SEU-USUARIO.workers.dev`.
+3. Em **Redirect URLs**, adicione o mesmo endereço com `/**` no fim, por exemplo `https://tez.SEU-USUARIO.workers.dev/**`.
+
+O plano grátis do Supabase manda poucos e-mails por hora. Para testar mais rápido, você pode desligar a confirmação em **Authentication → Sign In / Providers → Email → Confirm email**. Ligue de novo antes de abrir para clientes de verdade.
+
+### 3. Teste do começo ao fim
+
+1. Abra `/tatuagem` (ou outra área) e toque em **Começar 14 dias grátis**.
+2. Crie a conta, configure o negócio em 3 passos e veja o seu link.
+3. Abra o link em outro aparelho ou numa aba anônima. Agende como cliente, preencha a ficha e assine.
+4. Volte ao painel: o horário aparece na agenda com a ficha assinada.
+
+## Segurança
+
+- A chave em `public/app/config.js` é a chave **pública** do Supabase. Ela pode ficar no site, porque o banco só deixa cada dono ver o próprio negócio.
+- Nunca coloque no site nem no GitHub a chave `service_role` ou outra chave secreta.
+- O cliente do link não acessa as tabelas. Ele só usa 5 funções públicas: ver o negócio, ver horários livres, agendar, ver o próprio horário pelo código e enviar a ficha.
+- Dois clientes não conseguem marcar o mesmo horário, nem ao mesmo tempo: o banco recusa a sobreposição.
+- Menores de 18 anos não conseguem agendar pelo link.
+- Cada ficha registra data, hora, IP e aparelho da assinatura, e só pode ser enviada uma vez.
+
+## O que ainda não está nesta etapa
+
+- Cobrança dos planos (Stripe) e bloqueio quando o teste acaba. Hoje o link fica pausado sozinho quando o teste de 14 dias vence.
+- Sinal por Pix antes da sessão.
+- Lembretes automáticos no WhatsApp. Hoje o dono manda com 1 toque pelo botão WhatsApp da agenda.
+- Equipe com vários profissionais e comissões, financeiro e estoque (estão no protótipo).
+- Remarcação e cancelamento pelo próprio cliente.
+
+## Observação sobre o Supabase
+
+Para criar o projeto `tez`, o projeto **zerograu** foi pausado, porque o plano grátis permite só 2 projetos ativos. Para religar o zerograu, abra o projeto no Supabase e clique em **Restore project**. Para isso, antes é preciso pausar outro projeto ou passar para o plano Pro.

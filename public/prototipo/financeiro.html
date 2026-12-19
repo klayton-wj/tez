@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Financeiro de dezembro · protótipo</title>
+<style>html{background:#e9e7ee}body{margin:0}body>div:first-of-type{margin:0 auto}</style>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#ff5c9d}a:hover{color:#ffb0cf}
+.kpi{background:#221f2c;border:1px solid #34303f;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.k-l{margin:0;font-size:13px;line-height:18px;font-weight:600;color:#a9a4b6}
+.k-n{margin:0;font-size:22px;line-height:28px;font-weight:800;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+.k-d{margin:0;font-size:12px;line-height:16px;color:#a9a4b6}
+.bar{display:grid;grid-template-columns:64px 1fr 92px;gap:10px;align-items:center;font-size:13px;line-height:18px}
+</style>
+
+<style>.tz-volta{position:fixed;left:12px;bottom:12px;z-index:50;font:600 13px Inter,system-ui,sans-serif;background:#17151f;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.25)}</style>
+</head>
+<body>
+
+<div style="width:390px;min-height:1480px;box-sizing:border-box;background:#17151f;color:#f2eff7;font-size:15px;line-height:22px;font-weight:500;padding:28px 16px 32px;display:flex;flex-direction:column;gap:16px">
+  <header style="display:flex;align-items:flex-end;gap:12px">
+    <div style="flex:1"><p style="margin:0;font-size:12px;line-height:16px;color:#a9a4b6">Estúdio Agulha Fina</p><h1 style="margin:2px 0 0;font-size:28px;line-height:34px;font-weight:800;letter-spacing:-0.02em">Financeiro</h1></div>
+    <div style="display:flex;align-items:center;gap:4px;border:1px solid #34303f;border-radius:999px;padding:2px">
+      <button aria-label="Mês anterior" style="width:40px;height:40px;border:0;border-radius:999px;background:transparent;color:#f2eff7;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <span style="font-size:13px;font-weight:700">Dez 2026</span>
+      <button aria-label="Próximo mês" style="width:40px;height:40px;border:0;border-radius:999px;background:transparent;color:#a9a4b6;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    </div>
+  </header>
+
+  <section aria-labelledby="fat" style="padding:4px 0 0">
+    <p id="fat" class="k-l">Faturamento do mês até hoje</p>
+    <p style="margin:2px 0 4px;font-size:40px;line-height:44px;font-weight:800;letter-spacing:-0.02em;font-variant-numeric:tabular-nums">R$ 18.420,00</p>
+    <p style="margin:0;color:#a9a4b6">Tudo o que entrou no estúdio em dezembro: sessões concluídas e sinais pagos. <span style="color:#5dbb8e;font-weight:600">12% a mais</span> que no mesmo dia de novembro.</p>
+  </section>
+
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+    <div class="kpi"><p class="k-l">Lucro</p><p class="k-n">R$ 9.870,00</p><p class="k-d">O que sobra depois das despesas e das comissões.</p></div>
+    <div class="kpi"><p class="k-l">Ticket médio</p><p class="k-n">R$ 614,00</p><p class="k-d">Quanto cada sessão rendeu, em média (30 sessões).</p></div>
+    <div class="kpi"><p class="k-l">Despesas</p><p class="k-n">R$ 3.150,00</p><p class="k-d">Aluguel, material e contas lançadas no mês.</p></div>
+    <div class="kpi"><p class="k-l">Taxa de faltas</p><p class="k-n" style="color:#ff7a59">6%</p><p class="k-d">2 de 32 clientes agendados não vieram.</p></div>
+  </div>
+
+  <section aria-labelledby="sem" style="background:#221f2c;border:1px solid #34303f;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px">
+    <h2 id="sem" style="margin:0;font-size:18px;line-height:26px;font-weight:700">Entradas por semana</h2>
+    <p style="margin:0;color:#a9a4b6;font-size:13px;line-height:18px">A 3ª semana foi a melhor do mês. A 4ª ainda está em andamento.</p>
+    <div class="bar"><span style="color:#a9a4b6">1 a 7</span><span style="height:14px;border-radius:999px;background:#2c2838"><span style="display:block;height:14px;width:70%;border-radius:999px;background:#a9a4b6"></span></span><b style="text-align:right">R$ 4.210,00</b></div>
+    <div class="bar"><span style="color:#a9a4b6">8 a 14</span><span style="height:14px;border-radius:999px;background:#2c2838"><span style="display:block;height:14px;width:89%;border-radius:999px;background:#a9a4b6"></span></span><b style="text-align:right">R$ 5.380,00</b></div>
+    <div class="bar"><span style="color:#f2eff7;font-weight:700">15 a 21</span><span style="height:14px;border-radius:999px;background:#2c2838"><span style="display:block;height:14px;width:100%;border-radius:999px;background:#d62976"></span></span><b style="text-align:right">R$ 6.040,00</b></div>
+    <div class="bar"><span style="color:#a9a4b6">22 a 31</span><span style="height:14px;border-radius:999px;background:#2c2838"><span style="display:block;height:14px;width:46%;border-radius:999px;background:#a9a4b6;opacity:.55"></span></span><b style="text-align:right">R$ 2.790,00</b></div>
+  </section>
+
+  <section aria-labelledby="com" style="background:#221f2c;border:1px solid #34303f;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:4px">
+    <div style="display:flex;align-items:baseline;gap:8px"><h2 id="com" style="margin:0;font-size:18px;line-height:26px;font-weight:700;flex:1">Comissões a repassar</h2><b style="font-variant-numeric:tabular-nums">R$ 5.400,00</b></div>
+    <p style="margin:0 0 6px;color:#a9a4b6;font-size:13px;line-height:18px">A parte de cada profissional nas sessões que fez no mês.</p>
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #34303f">
+      <div style="width:40px;height:40px;border-radius:999px;padding:2px;box-sizing:border-box;background:linear-gradient(135deg,#ff4d8d,#8b5cf6)"><span style="display:grid;place-items:center;width:100%;height:100%;border-radius:999px;background:#221f2c;font-size:13px;font-weight:700">RF</span></div>
+      <div style="flex:1"><p style="margin:0;font-weight:700">Rafa</p><p style="margin:0;font-size:12px;line-height:16px;color:#a9a4b6">40% de R$ 7.800,00 · 12 sessões</p></div><b>R$ 3.120,00</b></div>
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #34303f">
+      <div style="width:40px;height:40px;border-radius:999px;background:#2c2838;display:grid;place-items:center;font-size:13px;font-weight:700">BS</div>
+      <div style="flex:1"><p style="margin:0;font-weight:700">Bia</p><p style="margin:0;font-size:12px;line-height:16px;color:#a9a4b6">35% de R$ 4.800,00 · 11 sessões</p></div><b>R$ 1.680,00</b></div>
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #34303f">
+      <div style="width:40px;height:40px;border-radius:999px;background:#2c2838;display:grid;place-items:center;font-size:13px;font-weight:700">DM</div>
+      <div style="flex:1"><p style="margin:0;font-weight:700">Duda</p><p style="margin:0;font-size:12px;line-height:16px;color:#a9a4b6">30% de R$ 2.000,00 · 4 sessões</p></div><b>R$ 600,00</b></div>
+    <a href="#" style="font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center">Ver relatório de repasse</a>
+  </section>
+
+  <section aria-labelledby="mov" style="display:flex;flex-direction:column;gap:2px">
+    <h2 id="mov" style="margin:0 0 6px;font-size:18px;line-height:26px;font-weight:700">Últimos lançamentos</h2>
+    <div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #34303f"><span style="width:32px;height:32px;border-radius:999px;background:#17322a;color:#5dbb8e;display:grid;place-items:center" aria-hidden="true">+</span><div style="flex:1"><p style="margin:0;font-weight:600">Sessão · Marina Costa</p><p style="margin:0;font-size:12px;line-height:16px;color:#a9a4b6">Hoje · Pix · Entrada</p></div><b style="color:#5dbb8e">+ R$ 650,00</b></div>
+    <div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #34303f"><span style="width:32px;height:32px;border-radius:999px;background:#2c2838;color:#a9a4b6;display:grid;place-items:center" aria-hidden="true">−</span><div style="flex:1"><p style="margin:0;font-weight:600">Cartuchos (3 caixas)</p><p style="margin:0;font-size:12px;line-height:16px;color:#a9a4b6">18/12 · Cartão · Despesa variável</p></div><b>− R$ 486,00</b></div>
+    <div style="display:flex;gap:12px;align-items:center;padding:10px 0"><span style="width:32px;height:32px;border-radius:999px;background:#17322a;color:#5dbb8e;display:grid;place-items:center" aria-hidden="true">+</span><div style="flex:1"><p style="margin:0;font-weight:600">Sinal · Lívia Rocha</p><p style="margin:0;font-size:12px;line-height:16px;color:#a9a4b6">18/12 · Pix · Entrada</p></div><b style="color:#5dbb8e">+ R$ 150,00</b></div>
+  </section>
+
+  <button style="min-height:52px;border-radius:999px;border:0;background:#d62976;color:#ffffff;font:700 15px Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>Lançar entrada ou despesa</button>
+</div>
+
+<a class="tz-volta" href="index.html">← Todas as telas</a>
+</body>
+</html>

@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /e/
+Disallow: /a/
+Disallow: /painel
+Disallow: /entrar
+Disallow: /prototipo/

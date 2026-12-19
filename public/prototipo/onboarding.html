@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Criar estúdio, passo 2 de 3 · protótipo</title>
+<style>html{background:#e9e7ee}body{margin:0}body>div:first-of-type{margin:0 auto}</style>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#ff5c9d}a:hover{color:#ffb0cf}
+.pont{background-image:radial-gradient(#4a4458 1.1px,transparent 1.4px);background-size:8px 8px}
+.campo{display:flex;flex-direction:column;gap:4px}
+.campo span{font-size:13px;line-height:18px;font-weight:600;color:#a9a4b6}
+.campo input{min-height:48px;padding:0 14px;border-radius:14px;border:1px solid #34303f;background:#2c2838;color:#f2eff7;font:500 15px Inter,sans-serif;box-sizing:border-box;width:100%}
+.op{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #34303f;background:transparent;color:#f2eff7;font:600 14px Inter,sans-serif;display:inline-flex;align-items:center;gap:6px}
+</style>
+
+<style>.tz-volta{position:fixed;left:12px;bottom:12px;z-index:50;font:600 13px Inter,system-ui,sans-serif;background:#17151f;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.25)}</style>
+</head>
+<body>
+
+<div style="width:390px;height:844px;box-sizing:border-box;background:#17151f;color:#f2eff7;font-size:15px;line-height:22px;font-weight:500;position:relative;overflow:hidden;display:flex;flex-direction:column">
+  <div class="pont" aria-hidden="true" style="position:absolute;top:0;right:0;width:220px;height:150px;-webkit-mask-image:linear-gradient(225deg,#000 10%,transparent 75%);mask-image:linear-gradient(225deg,#000 10%,transparent 75%)"></div>
+  <header style="padding:28px 16px 0;position:relative">
+    <div><span style="display:inline-flex;align-items:center;gap:6px;line-height:1"><svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true" style="flex:none;display:block"><defs><linearGradient id="gho" gradientUnits="userSpaceOnUse" x1="13" y1="24" x2="49" y2="24"><stop offset="0" stop-color="#ff4d8d"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path d="M26 8V40C26 49 31 54 40 54H46" fill="none" stroke="#f2eff7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 24H49" stroke="#17151f" stroke-width="14" stroke-linecap="round"/><path d="M13 24H49" stroke="url(#gho)" stroke-width="9" stroke-linecap="round"/></svg><span style="display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap"><b style="font-size:20px;font-weight:800;letter-spacing:-0.045em;color:#f2eff7">tez</b><span style="font-size:12px;font-weight:500;letter-spacing:0.01em;color:#a9a4b6">agência</span></span></span></div>
+    <div style="margin-top:28px;display:flex;align-items:center;gap:10px">
+      <div role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="2" aria-label="Passo 2 de 3" style="flex:1;display:flex;gap:6px">
+        <span style="flex:1;height:4px;border-radius:9px;background:#d62976"></span><span style="flex:1;height:4px;border-radius:9px;background:#d62976"></span><span style="flex:1;height:4px;border-radius:9px;background:#34303f"></span>
+      </div>
+      <span style="font-size:12px;line-height:16px;color:#a9a4b6">Passo 2 de 3</span>
+    </div>
+    <h1 style="margin:20px 0 6px;font-size:28px;line-height:34px;font-weight:800;letter-spacing:-0.02em">Como é o seu estúdio?</h1>
+    <p style="margin:0;color:#a9a4b6">Com isso a gente já deixa a ficha de anamnese e a agenda prontas para o seu tipo de trabalho.</p>
+  </header>
+
+  <form style="padding:20px 16px 0;display:flex;flex-direction:column;gap:16px;position:relative">
+    <label class="campo"><span>Nome do estúdio</span><input value="Estúdio Agulha Fina"></label>
+    <label class="campo"><span>Cidade</span><input value="São Paulo, SP"></label>
+    <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+      <legend style="font-size:13px;line-height:18px;font-weight:600;color:#a9a4b6;padding:0;margin-bottom:8px">O que vocês fazem?</legend>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <button type="button" class="op" aria-pressed="true" style="background:#3a1729;border-color:#ff5c9d;color:#ff5c9d"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Tatuagem</button>
+        <button type="button" class="op" aria-pressed="true" style="background:#3a1729;border-color:#ff5c9d;color:#ff5c9d"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Piercing</button>
+        <button type="button" class="op" aria-pressed="false">Micropigmentação</button>
+      </div>
+    </fieldset>
+    <fieldset style="border:0;margin:0;padding:0">
+      <legend style="font-size:13px;line-height:18px;font-weight:600;color:#a9a4b6;padding:0;margin-bottom:8px">Quantas pessoas atendem?</legend>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+        <button type="button" class="op" style="justify-content:center">Só eu</button>
+        <button type="button" class="op" aria-pressed="true" style="justify-content:center;background:#3a1729;border-color:#ff5c9d;color:#ff5c9d">2 a 5</button>
+        <button type="button" class="op" style="justify-content:center">6 ou mais</button>
+      </div>
+    </fieldset>
+  </form>
+
+  <div style="margin-top:auto;padding:16px;display:flex;gap:8px;border-top:1px solid #34303f;background:#17151f;position:relative">
+    <a href="#" style="min-height:52px;padding:0 20px;border-radius:999px;border:1px solid #34303f;color:#f2eff7;font-weight:700;display:inline-flex;align-items:center;text-decoration:none">Voltar</a>
+    <button style="flex:1;min-height:52px;border-radius:999px;border:0;background:#d62976;color:#ffffff;font:700 15px Inter,sans-serif">Continuar</button>
+  </div>
+  <p style="margin:0;padding:0 16px 16px;font-size:12px;line-height:16px;color:#a9a4b6;text-align:center;position:relative">14 dias grátis, sem cartão. Depois você escolhe o plano.</p>
+</div>
+
+<a class="tz-volta" href="index.html">← Todas as telas</a>
+</body>
+</html>

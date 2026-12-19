@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers: serve a pasta public. Endereços sem arquivo (/e/..., /painel) abrem o app (index.html).
+  "name": "tez",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "single-page-application",
+    "html_handling": "auto-trailing-slash"
+  }
+}

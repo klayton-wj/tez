@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sessão de Pedro Lima · protótipo</title>
+<style>html{background:#e9e7ee}body{margin:0}body>div:first-of-type{margin:0 auto}</style>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#ff5c9d}a:hover{color:#ffb0cf}
+.sec{background:#221f2c;border:1px solid #34303f;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.lb{font-size:12px;line-height:16px;color:#a9a4b6;margin:0}
+.vl{font-size:15px;line-height:22px;font-weight:600;margin:2px 0 0}
+.btn2{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #34303f;background:#2c2838;color:#f2eff7;font:700 15px Inter,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.selo{display:inline-flex;align-items:center;gap:4px;font-size:13px;line-height:18px;font-weight:600;padding:2px 8px;border-radius:8px}
+</style>
+
+<style>.tz-volta{position:fixed;left:12px;bottom:12px;z-index:50;font:600 13px Inter,system-ui,sans-serif;background:#17151f;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.25)}</style>
+</head>
+<body>
+
+<div style="width:390px;min-height:1560px;box-sizing:border-box;background:#17151f;color:#f2eff7;font-size:15px;line-height:22px;font-weight:500;padding:20px 16px 32px;display:flex;flex-direction:column;gap:16px">
+  <header style="display:flex;align-items:center;gap:8px">
+    <a href="main.html" aria-label="Voltar para a agenda" style="width:44px;height:44px;border-radius:999px;display:grid;place-items:center;color:#f2eff7;border:1px solid #34303f"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a>
+    <div style="flex:1"><p class="lb">19/12 · 14:00 às 17:30</p><h1 style="margin:0;font-size:22px;line-height:28px;font-weight:800;letter-spacing:-0.02em">Sessão</h1></div>
+    <span class="selo" style="background:#3a1729;color:#ff5c9d"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Sinal pendente</span>
+  </header>
+
+  <section class="sec" aria-label="Cliente">
+    <div style="display:flex;gap:12px;align-items:center">
+      <div style="width:48px;height:48px;border-radius:999px;background:#2c2838;display:grid;place-items:center;font-weight:700">PL</div>
+      <div style="flex:1;min-width:0"><h2 style="margin:0;font-size:18px;line-height:26px;font-weight:700">Pedro Lima</h2><p class="lb">(11) 98877-1020 · 29 anos</p></div>
+      <span class="selo" style="color:#ff7a59;box-shadow:inset 0 0 0 1px #ff7a59"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>1 falta</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;border-top:1px solid #34303f;padding-top:12px">
+      <div><p class="lb">Profissional</p><p class="vl">Rafa</p></div>
+      <div><p class="lb">Estilo</p><p class="vl">Blackwork</p></div>
+      <div><p class="lb">Local do corpo</p><p class="vl">Costela esquerda</p></div>
+      <div><p class="lb">Tamanho</p><p class="vl">20 cm</p></div>
+      <div><p class="lb">Valor da sessão</p><p class="vl" style="font-weight:800">R$ 900,00</p></div>
+      <div><p class="lb">Sinal</p><p class="vl" style="font-weight:800">R$ 200,00</p></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="pix">
+    <div style="display:flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff5c9d" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/></svg><h2 id="pix" style="margin:0;font-size:18px;line-height:26px;font-weight:700">Sinal por Pix</h2></div>
+    <p style="margin:0;color:#a9a4b6">A sessão só fica confirmada quando o sinal de <b style="color:#f2eff7">R$ 200,00</b> entra. Mande a chave para o cliente e marque aqui quando cair na conta.</p>
+    <div style="background:#2c2838;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px">
+      <div style="flex:1;min-width:0"><p class="lb">Chave Pix do estúdio (CNPJ)</p><p class="vl" style="font-variant-numeric:tabular-nums">12.345.678/0001-90</p></div>
+      <button class="btn2" style="min-height:40px;padding:0 14px;font-size:13px">Copiar</button>
+    </div>
+    <button style="min-height:48px;border-radius:999px;border:0;background:#d62976;color:#ffffff;font:700 15px Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Marcar sinal como pago</button>
+    <p class="lb">Pix automático chega numa próxima versão. Por enquanto a confirmação é manual.</p>
+  </section>
+
+  <section class="sec" aria-labelledby="lembrete">
+    <div style="display:flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5dbb8e" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><h2 id="lembrete" style="margin:0;font-size:18px;line-height:26px;font-weight:700">Lembrete no WhatsApp</h2></div>
+    <div style="background:#17322a;color:#e7f6ee;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:14px;line-height:20px">Oi, Pedro! Sua sessão no Estúdio Agulha Fina é hoje, sábado 19/12, às 14:00, com a Rafa. Falta só o sinal de R$ 200,00 para confirmar. Chave Pix: 12.345.678/0001-90. Até mais tarde!</div>
+    <a class="btn2" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>Abrir no WhatsApp</a>
+  </section>
+
+  <section class="sec" aria-labelledby="ficha">
+    <div style="display:flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a9a4b6" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg><h2 id="ficha" style="margin:0;font-size:18px;line-height:26px;font-weight:700;flex:1">Ficha de anamnese</h2><span class="selo" style="background:#2c2838;color:#a9a4b6">Não preenchida</span></div>
+    <p style="margin:0;color:#a9a4b6">Link enviado ontem às 19:40. O cliente preenche e assina pelo celular antes de chegar.</p>
+    <a href="#" style="font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center">Reenviar link da ficha</a>
+  </section>
+
+  <section class="sec" aria-labelledby="material">
+    <div style="display:flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a9a4b6" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12M3.3 7l7.7 4.73a2 2 0 0 0 2 0L20.7 7"/></svg><h2 id="material" style="margin:0;font-size:18px;line-height:26px;font-weight:700">Material da sessão</h2></div>
+    <p style="margin:0;color:#a9a4b6">Cada lote fica ligado a este cliente, para saber depois o que foi usado em quem.</p>
+    <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column">
+      <li style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #34303f"><span>Tinta preta Triple Black<br><small style="font-size:12px;color:#a9a4b6">Lote 2311A · vence 08/2027</small></span><b>15 ml</b></li>
+      <li style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #34303f"><span>Cartucho 1207RL<br><small style="font-size:12px;color:#a9a4b6">Lote C88 · vence 03/2028</small></span><b>3 un</b></li>
+      <li style="display:flex;justify-content:space-between;gap:12px;padding:10px 0"><span>Luva nitrílica M<br><small style="font-size:12px;color:#a9a4b6">Lote L402 · vence 11/2028</small></span><b>4 pares</b></li>
+    </ul>
+    <a class="btn2" href="estoque.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>Dar baixa em outro item</a>
+  </section>
+</div>
+
+<a class="tz-volta" href="index.html">← Todas as telas</a>
+</body>
+</html>

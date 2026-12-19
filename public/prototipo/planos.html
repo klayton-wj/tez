@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vitrine de parceiros e planos · protótipo</title>
+<style>html{background:#e9e7ee}body{margin:0}body>div:first-of-type{margin:0 auto}</style>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#b81f63}a:hover{color:#8e1549}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.est{background:#ffffff;border:1px solid #d9ae5c;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.plano{background:#ffffff;border:1px solid #e4dfec;border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:20px}
+.lista li{display:flex;gap:8px;align-items:flex-start}
+.ck{flex:none;margin-top:2px}
+</style>
+
+<style>.tz-volta{position:fixed;left:12px;bottom:12px;z-index:50;font:600 13px Inter,system-ui,sans-serif;background:#17151f;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.25)}</style>
+</head>
+<body>
+
+<div style="background:#f7f5fa;color:#17151f;font-size:15px;line-height:22px;font-weight:500;min-height:100vh">
+  <header style="background:#17151f;color:#f2eff7">
+    <div class="wrap" style="display:flex;align-items:center;gap:20px;min-height:68px;flex-wrap:wrap">
+      <span style="margin-right:auto"><span style="display:inline-flex;align-items:center;gap:6px;line-height:1"><svg width="33" height="33" viewBox="0 0 64 64" fill="none" aria-hidden="true" style="flex:none;display:block"><defs><linearGradient id="ghp" gradientUnits="userSpaceOnUse" x1="13" y1="24" x2="49" y2="24"><stop offset="0" stop-color="#ff4d8d"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path d="M26 8V40C26 49 31 54 40 54H46" fill="none" stroke="#f2eff7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 24H49" stroke="#17151f" stroke-width="14" stroke-linecap="round"/><path d="M13 24H49" stroke="url(#ghp)" stroke-width="9" stroke-linecap="round"/></svg><span style="display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap"><b style="font-size:25px;font-weight:800;letter-spacing:-0.045em;color:#f2eff7">tez</b><span style="font-size:13px;font-weight:500;letter-spacing:0.01em;color:#a9a4b6">agência</span></span></span></span>
+      <nav aria-label="Site" style="display:flex;gap:20px;font-size:14px;font-weight:600;flex-wrap:wrap"><a href="#vitrine" style="color:#f2eff7;text-decoration:none">Estúdios parceiros</a><a href="#planos" style="color:#f2eff7;text-decoration:none">Planos</a><a href="#" style="color:#f2eff7;text-decoration:none">Entrar</a></nav>
+    </div>
+  </header>
+
+  <section id="vitrine" class="wrap" style="padding-top:56px;padding-bottom:56px">
+    <h1 style="margin:0 0 8px;font-size:clamp(34px,4.5vw,48px);line-height:1.05;font-weight:800;letter-spacing:-0.03em">Estúdios parceiros</h1>
+    <p style="margin:0 0 24px;color:#5e5a6b;max-width:58ch">Estúdios com licença sanitária em dia, conferida pela equipe da Tez. Encontre um perto de você e agende o seu orçamento.</p>
+    <label style="display:flex;align-items:center;gap:10px;max-width:520px;min-height:52px;padding:0 6px 0 16px;border-radius:999px;border:1px solid #e4dfec;background:#ffffff">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5e5a6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+      <span style="position:absolute;left:-9999px">Cidade</span>
+      <input value="São Paulo, SP" style="flex:1;border:0;outline:none;background:transparent;font:600 15px Inter,sans-serif;color:#17151f;min-height:48px">
+      <button style="min-height:40px;padding:0 18px;border-radius:999px;border:0;background:#17151f;color:#ffffff;font:700 14px Inter,sans-serif">Buscar</button>
+    </label>
+    <p style="margin:16px 0 14px;font-size:13px;color:#5e5a6b">3 estúdios parceiros em São Paulo</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px">
+      <article class="est"><div data-picture-slot style="aspect-ratio:16/10;border-radius:14px;background:#f4e7c9;display:grid;place-items:center;color:#8a6314;font-size:13px;font-weight:600">Foto do estúdio</div><div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;font-size:18px;line-height:24px;font-weight:700;flex:1">Estúdio Agulha Fina</h2><span style="font-size:12px;line-height:16px;font-weight:700;padding:2px 8px;border-radius:8px;background:#f4e7c9;color:#8a6314">Parceiro</span></div><p style="margin:0;font-size:13px;line-height:18px;color:#5e5a6b">Pinheiros · fineline, blackwork, piercing</p><a href="pagina-publica.html" style="font-weight:700;text-decoration:none;min-height:40px;display:inline-flex;align-items:center">Ver página do estúdio</a></article>
+      <article class="est"><div data-picture-slot style="aspect-ratio:16/10;border-radius:14px;background:#f4e7c9;display:grid;place-items:center;color:#8a6314;font-size:13px;font-weight:600">Foto do estúdio</div><div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;font-size:18px;line-height:24px;font-weight:700;flex:1">Tinta Viva Tattoo</h2><span style="font-size:12px;line-height:16px;font-weight:700;padding:2px 8px;border-radius:8px;background:#f4e7c9;color:#8a6314">Parceiro</span></div><p style="margin:0;font-size:13px;line-height:18px;color:#5e5a6b">Vila Madalena · realismo, colorido</p><a href="#" style="font-weight:700;text-decoration:none;min-height:40px;display:inline-flex;align-items:center">Ver página do estúdio</a></article>
+      <article class="est"><div data-picture-slot style="aspect-ratio:16/10;border-radius:14px;background:#f4e7c9;display:grid;place-items:center;color:#8a6314;font-size:13px;font-weight:600">Foto do estúdio</div><div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;font-size:18px;line-height:24px;font-weight:700;flex:1">Casa Nanquim</h2><span style="font-size:12px;line-height:16px;font-weight:700;padding:2px 8px;border-radius:8px;background:#f4e7c9;color:#8a6314">Parceiro</span></div><p style="margin:0;font-size:13px;line-height:18px;color:#5e5a6b">Mooca · old school, lettering</p><a href="#" style="font-weight:700;text-decoration:none;min-height:40px;display:inline-flex;align-items:center">Ver página do estúdio</a></article>
+    </div>
+  </section>
+
+  <section id="planos" style="background:#ece8f2">
+    <div class="wrap" style="padding-top:56px;padding-bottom:64px">
+      <h2 style="margin:0 0 8px;font-size:clamp(30px,4vw,40px);line-height:1.1;font-weight:800;letter-spacing:-0.03em">Planos para o seu estúdio</h2>
+      <p style="margin:0 0 22px;color:#5e5a6b">14 dias grátis, sem cartão. Cancele quando quiser.</p>
+      <div role="group" aria-label="Forma de pagamento" style="display:inline-flex;padding:4px;border-radius:999px;background:#ffffff;border:1px solid #e4dfec;margin-bottom:24px">
+        <button onClick="location.href='planos.html'" aria-pressed="true" style="min-height:40px;padding:0 18px;border-radius:999px;border:0;font:700 14px Inter,sans-serif;background:#17151f;color:#ffffff">Mensal</button>
+        <button onClick="location.href='planos-anual.html'" aria-pressed="false" style="min-height:40px;padding:0 18px;border-radius:999px;border:0;font:700 14px Inter,sans-serif;background:transparent;color:#5e5a6b">Anual · 2 meses grátis</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:stretch">
+        <article class="plano">
+          <h3 style="margin:0;font-size:20px;line-height:26px;font-weight:800">Solo</h3>
+          <p style="margin:0;color:#5e5a6b;font-size:14px;line-height:20px">Para quem atende sozinho.</p>
+          <p style="margin:0"><b style="font-size:36px;line-height:40px;font-weight:800;letter-spacing:-0.02em">R$ 49</b><span style="color:#5e5a6b">/mês</span><br><small style="font-size:12px;color:#5e5a6b">Ou R$ 490 por ano, com 2 meses grátis</small></p>
+          <ul class="lista"><li><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#23704c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>1 profissional</li><li><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#23704c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Agenda e ficha de anamnese</li><li><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#23704c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Financeiro básico e estoque simples</li><li><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#23704c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Área do cliente</li></ul>
+          <a href="#" style="margin-top:auto;min-height:48px;border-radius:999px;border:1px solid #e4dfec;color:#17151f;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none">Testar o Solo</a>
+        </article>
+        <article class="plano" style="border:2px solid #b81f63">
+          <div style="display:flex;align-items:center;gap:8px"><h3 style="margin:0;font-size:20px;line-height:26px;font-weight:800;flex:1">Estúdio</h3><span style="font-size:12px;line-height:16px;font-weight:700;padding:2px 8px;border-radius:8px;background:#fce4ee;color:#b81f63">Mais escolhido</span></div>
+          <p style="margin:0;color:#5e5a6b;font-size:14px;line-height:20px">Para estúdios com equipe.</p>
+          <p style="margin:0"><b style="font-size:36px;line-height:40px;font-weight:800;letter-spacing:-0.02em">R$ 129</b><span style="color:#5e5a6b">/mês</span><br><small style="font-size:12px;color:#5e5a6b">Ou R$ 1.290 por ano, com 2 meses grátis</small></p>
+          <ul class="lista"><li><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#23704c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Até 5 profissionais e comissões</li><li><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#23704c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Estoque com lote e validade</li><li><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#23704c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Sinal por Pix e relatórios</li><li><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#23704c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Página pública do estúdio</li></ul>
+          <a href="#" style="margin-top:auto;min-height:48px;border-radius:999px;background:#b81f63;color:#ffffff;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none">Começar 14 dias grátis</a>
+        </article>
+        <article class="plano" style="background:#fffaf0;border-color:#d9ae5c">
+          <div style="display:flex;align-items:center;gap:8px"><h3 style="margin:0;font-size:20px;line-height:26px;font-weight:800;flex:1">Parceiro</h3><span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:16px;font-weight:700;padding:2px 8px;border-radius:8px;background:#f4e7c9;color:#8a6314"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.53 2.3a.53.53 0 0 1 .94 0l2.31 4.68a2.12 2.12 0 0 0 1.6 1.16l5.16.76a.53.53 0 0 1 .3.9l-3.74 3.64a2.12 2.12 0 0 0-.61 1.88l.88 5.14a.53.53 0 0 1-.77.56l-4.62-2.43a2.12 2.12 0 0 0-1.97 0L6.4 21.01a.53.53 0 0 1-.77-.56l.88-5.14a2.12 2.12 0 0 0-.61-1.88L2.16 9.8a.53.53 0 0 1 .3-.91l5.16-.75a2.12 2.12 0 0 0 1.6-1.16z"/></svg>Selo</span></div>
+          <p style="margin:0;color:#5e5a6b;font-size:14px;line-height:20px">Para quem quer ser encontrado.</p>
+          <p style="margin:0"><b style="font-size:36px;line-height:40px;font-weight:800;letter-spacing:-0.02em">R$ 249</b><span style="color:#5e5a6b">/mês</span><br><small style="font-size:12px;color:#5e5a6b">Ou R$ 2.490 por ano, com 2 meses grátis</small></p>
+          <ul class="lista"><li><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a6314" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Profissionais e unidades sem limite</li><li><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a6314" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Selo Estúdio Parceiro</li><li><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a6314" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Destaque na vitrine da Tez</li><li><svg class="ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a6314" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Suporte prioritário</li></ul>
+          <a href="#" style="margin-top:auto;min-height:48px;border-radius:999px;border:1px solid #d9ae5c;background:#f4e7c9;color:#6b4d0f;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none">Quero ser Parceiro</a>
+          <p style="margin:0;font-size:12px;line-height:16px;color:#5e5a6b">O selo é liberado depois que conferimos a licença sanitária do estúdio.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</div>
+
+<a class="tz-volta" href="index.html">← Todas as telas</a>
+</body>
+</html>

@@ -1,0 +1,4 @@
+// Endereço do banco e chave pública (pode ficar no site: o banco é protegido pelas regras de acesso).
+// Nunca coloque aqui a chave service_role nem outra chave secreta.
+export const SUPABASE_URL = 'https://pegqaumiebuinhlpnlcz.supabase.co';
+export const SUPABASE_CHAVE = 'sb_publishable_m_22huB_tFGgdW9vrUd2vg_SP53FkTb';

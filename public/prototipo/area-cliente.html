@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Área do cliente · protótipo</title>
+<style>html{background:#e9e7ee}body{margin:0}body>div:first-of-type{margin:0 auto}</style>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#b81f63}a:hover{color:#8e1549}
+.card{background:#ffffff;border:1px solid #e4dfec;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.h2{margin:0;font-size:18px;line-height:26px;font-weight:700}
+.passo{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:20px}
+.linha{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #e4dfec}
+</style>
+
+<style>.tz-volta{position:fixed;left:12px;bottom:12px;z-index:50;font:600 13px Inter,system-ui,sans-serif;background:#17151f;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.25)}</style>
+</head>
+<body>
+
+<div style="width:390px;min-height:1090px;box-sizing:border-box;background:#f7f5fa;color:#17151f;font-size:15px;line-height:22px;font-weight:500;padding:28px 16px 32px;display:flex;flex-direction:column;gap:16px">
+  <header style="display:flex;align-items:center;gap:12px">
+    <div style="flex:1"><p style="margin:0;font-size:12px;line-height:16px;color:#5e5a6b">Estúdio Agulha Fina</p><h1 style="margin:2px 0 0;font-size:28px;line-height:34px;font-weight:800;letter-spacing:-0.02em">Oi, Marina</h1></div>
+    <div style="width:44px;height:44px;border-radius:999px;padding:2px;box-sizing:border-box;background:linear-gradient(135deg,#ff4d8d,#7c3aed)"><span style="display:grid;place-items:center;width:100%;height:100%;border-radius:999px;background:#ffffff;font-size:13px;font-weight:700">MC</span></div>
+  </header>
+
+  <section class="card" aria-labelledby="prox">
+    <p id="prox" style="margin:0;font-size:13px;line-height:18px;font-weight:600;color:#5e5a6b">Sua próxima sessão</p>
+    <div style="display:flex;gap:14px;align-items:center">
+      <div style="width:64px;flex:none;text-align:center;border:1px solid #e4dfec;border-radius:14px;padding:6px 0"><span style="display:block;font-size:12px;line-height:16px;font-weight:600;color:#b81f63">SÁB</span><b style="display:block;font-size:26px;line-height:30px;font-weight:800">09</b><span style="display:block;font-size:12px;line-height:16px;color:#5e5a6b">jan</span></div>
+      <div><p style="margin:0;font-size:18px;line-height:24px;font-weight:700">14:00 · com Rafa</p><p style="margin:2px 0 6px;font-size:13px;line-height:18px;color:#5e5a6b">Retoque do fineline · antebraço</p><span style="display:inline-flex;align-items:center;gap:4px;font-size:13px;line-height:18px;font-weight:600;padding:2px 8px;border-radius:8px;background:#dcefe4;color:#23704c"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Confirmada</span></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <a href="#" style="flex:1;min-height:48px;border-radius:999px;background:#b81f63;color:#ffffff;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none">Ver detalhes</a>
+      <a href="#" style="min-height:48px;padding:0 16px;border-radius:999px;border:1px solid #e4dfec;color:#17151f;font-weight:700;display:flex;align-items:center;text-decoration:none">Remarcar</a>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="cuid">
+    <div style="display:flex;align-items:baseline;gap:8px"><h2 id="cuid" class="h2" style="flex:1">Cuidados com a tattoo</h2><span style="font-size:13px;font-weight:700;color:#b81f63">Dia 3 de 15</span></div>
+    <div role="progressbar" aria-valuemin="0" aria-valuemax="15" aria-valuenow="3" aria-label="Dia 3 de 15 da cicatrização" style="height:6px;border-radius:999px;background:#ece8f2"><div style="width:20%;height:6px;border-radius:999px;background:#b81f63"></div></div>
+    <div class="passo"><span style="width:22px;height:22px;border-radius:999px;background:#dcefe4;color:#23704c;display:grid;place-items:center;flex:none"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Lave 2 vezes por dia com sabonete neutro e água fria.</span></div>
+    <div class="passo"><span style="width:22px;height:22px;border-radius:999px;background:#dcefe4;color:#23704c;display:grid;place-items:center;flex:none"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span>Passe uma camada fina da pomada indicada pelo estúdio.</span></div>
+    <div class="passo"><span style="width:22px;height:22px;border-radius:999px;background:#fbe6dc;color:#c2410c;display:grid;place-items:center;flex:none"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></span><span>Evite sol, piscina e mar por 30 dias. Não coce nem tire as casquinhas.</span></div>
+    <a href="#" style="font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center">Falar com o estúdio no WhatsApp</a>
+  </section>
+
+  <section class="card" aria-labelledby="fichas" style="gap:0">
+    <h2 id="fichas" class="h2" style="margin-bottom:6px">Fichas assinadas</h2>
+    <div class="linha"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5e5a6b" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg><div style="flex:1"><p style="margin:0;font-weight:600">Ficha de tatuagem</p><p style="margin:0;font-size:12px;line-height:16px;color:#5e5a6b">Assinada em 12/12 às 21:14 · termo v3</p></div><a href="#" style="font-weight:700;text-decoration:none;font-size:14px;min-height:44px;display:inline-flex;align-items:center">Ver PDF</a></div>
+  </section>
+
+  <section class="card" aria-labelledby="hist" style="gap:0">
+    <h2 id="hist" class="h2" style="margin-bottom:6px">Histórico</h2>
+    <div class="linha"><div style="width:48px;height:48px;border-radius:14px;background:#ece8f2;flex:none" aria-hidden="true"></div><div style="flex:1"><p style="margin:0;font-weight:600">Fineline · antebraço</p><p style="margin:0;font-size:12px;line-height:16px;color:#5e5a6b">16/12/2026 · Rafa · 3h</p></div><span style="font-size:13px;color:#5e5a6b">Concluída</span></div>
+    <div class="linha"><div style="width:48px;height:48px;border-radius:14px;background:#ece8f2;flex:none" aria-hidden="true"></div><div style="flex:1"><p style="margin:0;font-weight:600">Piercing · helix</p><p style="margin:0;font-size:12px;line-height:16px;color:#5e5a6b">03/08/2026 · Bia · 40min</p></div><span style="font-size:13px;color:#5e5a6b">Concluída</span></div>
+  </section>
+
+  <footer style="font-size:13px;line-height:18px;color:#5e5a6b;display:flex;flex-direction:column;gap:2px">
+    <span style="font-weight:600;color:#17151f">Seus dados</span>
+    <span>Você pode <a href="#">baixar uma cópia</a> ou <a href="#">pedir a exclusão</a> dos seus dados quando quiser.</span>
+  </footer>
+</div>
+
+<a class="tz-volta" href="index.html">← Todas as telas</a>
+</body>
+</html>
