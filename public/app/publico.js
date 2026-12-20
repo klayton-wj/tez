@@ -1,6 +1,7 @@
 // O que o cliente vê pelo link do negócio: horário, cadastro, ficha e confirmação.
 import { db, arquivos, reduzFoto } from './sb.js';
 import { brCode, qrSvg } from './pix.js';
+import { comemora } from './movimento.js';
 import { TEMAS, FICHAS, TEXTOS, CUIDADOS, aplicaTema, marca } from './temas.js';
 import { caminho, esc, $, $$, dinheiro, duracao, hoje, somaDias, diaSemana, dataLonga, dataCurta, noFuso, mascaraZap, mascaraData, lerData, linkZap, copiar, ocupado, aviso } from './util.js';
 
@@ -217,7 +218,7 @@ export async function telaAgendamento(app, codigo) {
   const statusTxt = { marcado: 'Horário reservado', confirmado: 'Horário confirmado', concluido: 'Atendimento concluído', faltou: 'Horário perdido', cancelado: 'Horário cancelado' }[a.status];
   const titulo = aberto && !jaFoi ? `Tudo certo, ${esc(a.cliente)}` : jaFoi && aberto ? `Obrigado, ${esc(a.cliente)}` : esc(statusTxt);
   app.innerHTML = topo(n, -1) + `<main class="pub">
-    <div class="ok-topo"><span class="ok-ico" aria-hidden="true">${aberto ? '✓' : '!'}</span>
+    <div class="ok-topo"><span class="ok-ico" aria-hidden="true">${aberto ? '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 17l5.5 5.5L24 11"/></svg>' : '!'}</span>
       <h1>${titulo}</h1>
       <p class="suave">${aberto && !jaFoi ? `Seu horário em ${esc(n.nome)} está reservado${a.remarcacoes ? ' (remarcado)' : ''}. Guarde este link: é por ele que você vê, remarca ou cancela o seu horário.` : jaFoi && aberto ? 'Siga os cuidados abaixo para um bom resultado.' : 'Se quiser, marque um novo horário pelo link.'}</p></div>
     <section class="card resumo" aria-label="Resumo">
@@ -263,6 +264,7 @@ export async function telaAgendamento(app, codigo) {
       ${outros.map((o) => { const x = noFuso(o.inicio, n.fuso); return `<a class="item" href="/a/${o.codigo}" data-link><span aria-hidden="true">${o.status === 'cancelado' ? '✕' : '›'}</span>${esc(dataCurta(x.data))} · ${x.hora} · ${esc(o.servico)}${o.status === 'cancelado' ? ' (cancelado)' : ''}</a>`; }).join('')}
     </section>` : ''}
   </main>` + rodape();
+  if (aberto && !jaFoi && !sessionStorage.getItem('tez.festa.' + a.codigo)) { sessionStorage.setItem('tez.festa.' + a.codigo, '1'); comemora($('.ok-ico', app)); }
   $('#ics', app)?.addEventListener('click', ics);
   if (a.pix && a.sinal_status === 'pendente') {
     const codigoPix = brCode({ ...a.pix, valorCentavos: a.sinal_centavos, txid: 'TEZ' + a.codigo.slice(0, 12) });
@@ -650,7 +652,7 @@ export async function telaRetoque(app, codigo) {
   const dias = []; for (let d = ini; d <= fim && dias.length < 30; d = somaDias(d, 1)) if (abertos.has(diaSemana(d))) dias.push(d);
   const st = { data: null, hora: null, horas: null };
   const desenha = () => {
-    app.innerHTML = `<main class="pub"><div class="ok-topo"><span class="ok-ico" aria-hidden="true">✓</span><h1>Seu retoque grátis, ${esc(r.cliente)}</h1>
+    app.innerHTML = `<main class="pub"><div class="ok-topo"><span class="ok-ico" aria-hidden="true"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 17l5.5 5.5L24 11"/></svg></span><h1>Seu retoque grátis, ${esc(r.cliente)}</h1>
       <p class="suave">${esc(r.servico.nome)} em ${esc(n.nome)}${r.profissional ? ' com ' + esc(r.profissional.nome) : ''}. Sem custo, até ${esc(dataCurta(r.ate))}.</p></div>
       ${r.desde > hj ? `<p class="caixa">O ideal é fazer a partir de ${esc(dataCurta(r.desde))}, quando a pele já cicatrizou.</p>` : ''}
       <h2 class="h3">Dia</h2><div class="dias-lista">${dias.map((d) => `<button type="button" class="dia-chip${d === st.data ? ' sel' : ''}" data-dia="${d}" aria-pressed="${d === st.data}">${esc(dataCurta(d))}</button>`).join('') || `<p class="suave">Nenhum dia aberto no prazo. Fale com ${esc(n.nome)} pelo WhatsApp.</p>`}</div>

@@ -5,6 +5,7 @@ import { telaEntrar, telaPainel, telaNovaSenha } from './painel.js';
 import { aplicaTema, marca } from './temas.js';
 import { BASE } from './config.js';
 import { caminho } from './util.js';
+import './movimento.js';
 
 const app = document.getElementById('app');
 

@@ -1,68 +1,72 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-modo="claro">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tez Agência · agenda e ficha para quem cuida da pele</title>
 <meta name="description" content="Agenda, link de agendamento e ficha de anamnese para clínicas de estética, micropigmentação, tatuagem e body piercing.">
+<meta name="theme-color" content="#f7f5fa">
+<script>(function(){var b=/github\.io$/.test(location.hostname)?"/"+location.pathname.split("/")[1]:"";document.write('<base href="'+b+'/">')})();</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-body{margin:0;font-family:Inter,system-ui,sans-serif}
-a{color:#b81f63}a:hover{color:#8e1549}
-.area{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;text-decoration:none;min-height:420px;border:1px solid transparent;transition:transform .15s}
-.area:hover{transform:translateY(-3px)}
-.area:focus-visible{outline:3px solid #b81f63;outline-offset:3px}
-.arte{height:200px;position:relative;overflow:hidden}
-.txt{padding:22px;display:flex;flex-direction:column;gap:8px;flex:1}
-@media (prefers-reduced-motion: reduce){.area{transition:none}}
-</style>
-
-<style>@media (max-width:720px){.wrap{padding-left:16px!important;padding-right:16px!important}}</style>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
 </head>
-<body>
+<body style="--bg:#f7f5fa;--sup:#ffffff;--sup2:#f1eef6;--linha:#e4dfec;--tinta:#17151f;--suave:#5e5a6b;--btn:#b81f63;--acc:#b81f63;--soft:#fce4ee;--rc:22px;--rcampo:14px">
 
-<div style="background:#f7f5fa;color:#17151f;font-size:15px;line-height:22px;font-weight:500;min-height:100vh">
-  <header style="max-width:1200px;margin:0 auto;padding:0 24px;min-height:72px;display:flex;align-items:center;gap:16px">
-    <span style="margin-right:auto"><span style="display:inline-flex;align-items:center;gap:6px;line-height:1"><svg width="33" height="33" viewBox="0 0 64 64" fill="none" aria-hidden="true" style="flex:none;display:block"><defs><linearGradient id="ghd" gradientUnits="userSpaceOnUse" x1="13" y1="24" x2="49" y2="24"><stop offset="0" stop-color="#ff4d8d"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path d="M26 8V40C26 49 31 54 40 54H46" fill="none" stroke="#17151f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 24H49" stroke="#f7f5fa" stroke-width="14" stroke-linecap="round"/><path d="M13 24H49" stroke="url(#ghd)" stroke-width="9" stroke-linecap="round"/></svg><span style="display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap"><b style="font-size:25px;font-weight:800;letter-spacing:-0.045em;color:#17151f">tez</b><span style="font-size:13px;font-weight:500;letter-spacing:0.01em;color:#6b667a">agência</span></span></span></span>
-    <a href="entrar?modo=entrar" style="font-weight:700;color:#17151f;text-decoration:none;min-height:44px;display:inline-flex;align-items:center">Entrar</a>
-  </header>
-
-  <main style="max-width:1200px;margin:0 auto;padding:40px 24px 64px">
-    <h1 style="margin:0;font-size:clamp(36px,5vw,56px);line-height:1.04;font-weight:800;letter-spacing:-0.03em;max-width:16ch">Qual é o seu tipo de atendimento?</h1>
-    <p style="margin:14px 0 32px;font-size:18px;line-height:28px;color:#5e5a6b;max-width:56ch">A agenda, a ficha do cliente e a sua página de agendamento mudam de cara para combinar com a sua área.</p>
-
-    <nav aria-label="Escolha a sua área" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px">
-      <a class="area" href="clinica" style="background:#ffffff;border-color:#e3e8e6;color:#16201d">
-        <div class="arte" aria-hidden="true" style="background:#f1f6f4">
-          <span style="position:absolute;width:260px;height:260px;border-radius:999px;background:#dcebe6;right:-70px;top:-60px"></span>
-          <span style="position:absolute;width:150px;height:150px;border-radius:999px;border:1px solid #9cc3b8;left:30px;bottom:-50px"></span>
-        </div>
-        <div class="txt"><h2 style="margin:0;font-size:22px;line-height:28px;font-weight:700;letter-spacing:-0.01em">Clínica de estética</h2><p style="margin:0;color:#5a6763">Protocolos, pacotes de sessões, anamnese estética e retornos.</p><span style="margin-top:auto;font-weight:700;color:#2f6f62">Ver como fica</span></div>
-      </a>
-      <a class="area" href="micro" style="background:#fffaf7;border-color:#eadfd8;color:#2a1e1b">
-        <div class="arte" aria-hidden="true" style="background:#f7ebe6">
-          <svg viewBox="0 0 280 200" width="100%" height="200" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0"><path d="M40 120 C 90 60, 160 50, 240 92" fill="none" stroke="#b7707f" stroke-width="2.5" stroke-linecap="round"/><path d="M56 132 C 100 84, 160 76, 226 104" fill="none" stroke="#d9a7b1" stroke-width="1.5" stroke-linecap="round"/></svg>
-        </div>
-        <div class="txt"><h2 style="margin:0;font-size:22px;line-height:28px;font-weight:700;letter-spacing:-0.01em">Micropigmentação</h2><p style="margin:0;color:#6e5d57">Sobrancelha, lábios e olhos, com retoque já agendado e antes e depois.</p><span style="margin-top:auto;font-weight:700;color:#9c4f62">Ver como fica</span></div>
-      </a>
-      <a class="area" href="tatuagem" style="background:#17151f;color:#f2eff7">
-        <div class="arte" aria-hidden="true" style="background:#1d1a27;background-image:radial-gradient(#4a4458 1.2px,transparent 1.5px);background-size:8px 8px">
-          <span style="position:absolute;left:24px;bottom:24px;width:120px;height:3px;border-radius:3px;background:linear-gradient(90deg,#ff4d8d,#8b5cf6)"></span>
-        </div>
-        <div class="txt"><h2 style="margin:0;font-size:22px;line-height:28px;font-weight:800;letter-spacing:-0.02em">Tatuagem</h2><p style="margin:0;color:#a9a4b6">Agenda por tatuador, sinal por Pix, comissões e tinta por lote.</p><span style="margin-top:auto;font-weight:700;color:#ff5c9d">Ver como fica</span></div>
-      </a>
-      <a class="area" href="piercing" style="background:#0e1013;color:#eef1f5">
-        <div class="arte" aria-hidden="true" style="background:#15181d">
-          <svg viewBox="0 0 280 200" width="100%" height="200" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0"><circle cx="190" cy="100" r="70" fill="none" stroke="#3a414b" stroke-width="1.5"/><circle cx="190" cy="100" r="48" fill="none" stroke="#c9ced6" stroke-width="3"/><circle cx="190" cy="52" r="7" fill="#a98bff"/><circle cx="80" cy="140" r="26" fill="none" stroke="#5b636e" stroke-width="2"/></svg>
-        </div>
-        <div class="txt"><h2 style="margin:0;font-size:22px;line-height:28px;font-weight:800;letter-spacing:-0.02em">Body piercing</h2><p style="margin:0;color:#9aa3ae">Furos agendados, joias por tamanho e material e cuidados de cicatrização.</p><span style="margin-top:auto;font-weight:700;color:#a98bff">Ver como fica</span></div>
-      </a>
-    </nav>
-    <p style="margin:28px 0 0;font-size:14px;color:#5e5a6b">Atende mais de uma área? Você escolhe a principal agora e liga as outras depois, no mesmo plano.</p>
-  </main>
-</div>
-
+<header class="topo"><div class="wrap topo-in">
+    <a href="inicio" class="marca-link" aria-label="Tez Agência, início"><span class="marca" aria-label="Tez Agência"><svg width="29" height="29" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="simbolo"><defs><linearGradient id="tzg1" gradientUnits="userSpaceOnUse" x1="13" y1="24" x2="49" y2="24"><stop offset="0" stop-color="#ff4d8d"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path d="M26 8V40C26 49 31 54 40 54H46" fill="none" stroke="#17151f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 24H49" stroke="#f7f5fa" stroke-width="14" stroke-linecap="round"/><path d="M13 24H49" stroke="url(#tzg1)" stroke-width="9" stroke-linecap="round"/></svg><span class="marca-txt"><b style="font-size:22px;font-weight:800">tez</b><span style="font-size:12px">agência</span></span></span></a>
+    <nav class="nav"><a href="entrar?modo=entrar" class="nav-entrar">Entrar</a></nav>
+  </div></header>
+<main>
+  <section class="hero"><div class="wrap hero-in">
+    <div class="hero-txt">
+      <h1 class="h-grande"><span>A agenda que</span> <span>muda de cara</span> <span>para a sua área</span></h1>
+      <p class="lead">Link de agendamento, ficha de anamnese assinada no celular, sinal por Pix e lembrete no WhatsApp. Para clínicas de estética, micropigmentação, tatuagem e body piercing.</p>
+      <div class="acoes"><a class="btn" href="#areas">Escolher a minha área</a><a class="btn sec" href="entrar?modo=entrar">Já tenho conta</a></div>
+      <p class="pequeno suave">14 dias grátis, sem cartão. Cancele quando quiser.</p>
+    </div>
+    <div class="demo" data-demo data-temas='{&quot;clinica&quot;:{&quot;bg&quot;:&quot;#f8fbfa&quot;,&quot;sup&quot;:&quot;#ffffff&quot;,&quot;sup2&quot;:&quot;#f1f6f4&quot;,&quot;linha&quot;:&quot;#e1e8e5&quot;,&quot;tinta&quot;:&quot;#16201d&quot;,&quot;suave&quot;:&quot;#55635f&quot;,&quot;btn&quot;:&quot;#2f6f62&quot;,&quot;acc&quot;:&quot;#2f6f62&quot;,&quot;soft&quot;:&quot;#e3efeb&quot;,&quot;r&quot;:&quot;28px&quot;,&quot;rc&quot;:&quot;16px&quot;,&quot;titulo&quot;:&quot;&quot;,&quot;negocio&quot;:&quot;Clínica Pele Leve&quot;,&quot;sigla&quot;:&quot;PL&quot;,&quot;servicos&quot;:[[&quot;Limpeza de pele&quot;,&quot;1h&quot;,&quot;R$ 180&quot;],[&quot;Peeling químico&quot;,&quot;40 min&quot;,&quot;R$ 250&quot;],[&quot;Drenagem linfática&quot;,&quot;50 min&quot;,&quot;R$ 150&quot;]],&quot;area&quot;:&quot;Clínica de estética&quot;},&quot;micro&quot;:{&quot;bg&quot;:&quot;#fcf7f4&quot;,&quot;sup&quot;:&quot;#ffffff&quot;,&quot;sup2&quot;:&quot;#f7eee9&quot;,&quot;linha&quot;:&quot;#eadfd8&quot;,&quot;tinta&quot;:&quot;#2a1e1b&quot;,&quot;suave&quot;:&quot;#6e5d57&quot;,&quot;btn&quot;:&quot;#9c4f62&quot;,&quot;acc&quot;:&quot;#9c4f62&quot;,&quot;soft&quot;:&quot;#f5e3e7&quot;,&quot;r&quot;:&quot;24px&quot;,&quot;rc&quot;:&quot;14px&quot;,&quot;titulo&quot;:&quot;&quot;,&quot;negocio&quot;:&quot;Ateliê Contorno&quot;,&quot;sigla&quot;:&quot;AC&quot;,&quot;servicos&quot;:[[&quot;Sobrancelha fio a fio&quot;,&quot;2h&quot;,&quot;R$ 650&quot;],[&quot;Lábios&quot;,&quot;2h30&quot;,&quot;R$ 750&quot;],[&quot;Retoque&quot;,&quot;1h&quot;,&quot;Grátis&quot;]],&quot;area&quot;:&quot;Micropigmentação&quot;},&quot;tatuagem&quot;:{&quot;bg&quot;:&quot;#17151f&quot;,&quot;sup&quot;:&quot;#221f2c&quot;,&quot;sup2&quot;:&quot;#1c1a25&quot;,&quot;linha&quot;:&quot;#34303f&quot;,&quot;tinta&quot;:&quot;#f2eff7&quot;,&quot;suave&quot;:&quot;#a9a4b6&quot;,&quot;btn&quot;:&quot;#d62976&quot;,&quot;acc&quot;:&quot;#ff5c9d&quot;,&quot;soft&quot;:&quot;#3a1729&quot;,&quot;r&quot;:&quot;22px&quot;,&quot;rc&quot;:&quot;14px&quot;,&quot;titulo&quot;:&quot;&quot;,&quot;negocio&quot;:&quot;Estúdio Agulha Fina&quot;,&quot;sigla&quot;:&quot;AF&quot;,&quot;servicos&quot;:[[&quot;Orçamento de tatuagem&quot;,&quot;30 min&quot;,&quot;Grátis&quot;],[&quot;Sessão fineline&quot;,&quot;até 3h&quot;,&quot;R$ 400&quot;],[&quot;Retoque&quot;,&quot;1h&quot;,&quot;R$ 150&quot;]],&quot;area&quot;:&quot;Tatuagem&quot;},&quot;piercing&quot;:{&quot;bg&quot;:&quot;#0e1013&quot;,&quot;sup&quot;:&quot;#171a1f&quot;,&quot;sup2&quot;:&quot;#121519&quot;,&quot;linha&quot;:&quot;#2a2f37&quot;,&quot;tinta&quot;:&quot;#eef1f5&quot;,&quot;suave&quot;:&quot;#9aa3ae&quot;,&quot;btn&quot;:&quot;#6d4ae0&quot;,&quot;acc&quot;:&quot;#a98bff&quot;,&quot;soft&quot;:&quot;#241c3d&quot;,&quot;r&quot;:&quot;12px&quot;,&quot;rc&quot;:&quot;8px&quot;,&quot;titulo&quot;:&quot;&quot;,&quot;negocio&quot;:&quot;Aço Piercing Studio&quot;,&quot;sigla&quot;:&quot;AÇ&quot;,&quot;servicos&quot;:[[&quot;Helix&quot;,&quot;30 min&quot;,&quot;R$ 120&quot;],[&quot;Septo&quot;,&quot;30 min&quot;,&quot;R$ 150&quot;],[&quot;Troca de joia&quot;,&quot;15 min&quot;,&quot;R$ 40&quot;]],&quot;area&quot;:&quot;Body piercing&quot;}}' style="--d-bg:#f8fbfa;--d-sup:#ffffff;--d-sup2:#f1f6f4;--d-linha:#e1e8e5;--d-tinta:#16201d;--d-suave:#55635f;--d-btn:#2f6f62;--d-acc:#2f6f62;--d-soft:#e3efeb;--d-r:28px;--d-rc:16px" aria-hidden="true">
+    <div class="tela">
+      <div class="d-topo"><span class="d-av">PL</span><span><b class="d-nome">Clínica Pele Leve</b><small>Agende seu horário</small></span></div>
+      <div class="d-etapas"><i></i><i></i><i></i></div>
+      <div class="d-serv"><div class="d-s" data-i="0"><span class="d-r"></span><span><b>Limpeza de pele</b><small>1h</small></span><em>R$ 180</em></div><div class="d-s" data-i="1"><span class="d-r"></span><span><b>Peeling químico</b><small>40 min</small></span><em>R$ 250</em></div><div class="d-s" data-i="2"><span class="d-r"></span><span><b>Drenagem linfática</b><small>50 min</small></span><em>R$ 150</em></div></div>
+      <div class="d-dias"><span class="d-d" data-i="0"><small>Seg</small><b>12</b></span><span class="d-d" data-i="1"><small>Ter</small><b>13</b></span><span class="d-d" data-i="2"><small>Qua</small><b>14</b></span><span class="d-d" data-i="3"><small>Qui</small><b>15</b></span><span class="d-d" data-i="4"><small>Sex</small><b>16</b></span></div>
+      <div class="d-horas"><span class="d-h" data-i="0">10:00</span><span class="d-h" data-i="1">14:00</span><span class="d-h" data-i="2">16:30</span></div>
+      <span class="d-btn">Continuar</span>
+      <div class="d-ok"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg><b>Horário reservado</b><small class="d-quando">Qua, 14 · 14:00</small>
+        <span class="d-chip">Ficha assinada ✓</span><span class="d-chip">Sinal pago por Pix ✓</span></div>
+      <span class="dedo"></span>
+    </div>
+    <span class="demo-area"></span>
+  </div>
+  </div></section>
+  <section class="secao" id="areas"><div class="wrap">
+    <h2 data-revela>Qual é o seu tipo de atendimento?</h2>
+    <p class="lead" data-revela>A agenda, a ficha do cliente e a sua página mudam para combinar com a sua área. Atende mais de uma? Escolha a principal e ligue as outras depois.</p>
+    <div class="areas"><a class="area" href="clinica" data-revela style="--i:0;--a-bg:#f8fbfa;--a-sup:#ffffff;--a-tinta:#16201d;--a-suave:#55635f;--a-acc:#2f6f62;--a-linha:#e1e8e5">
+  <span class="area-simb"><svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="simbolo"><path d="M26 8V40C26 49 31 54 40 54H46" fill="none" stroke="#16201d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 27C17 16 33 11 53 16C46 31 27 36 11 27Z" fill="#2f6f62" stroke="#f8fbfa" stroke-width="4" stroke-linejoin="round"/><path d="M15 26C26 24 37 21 47 17" fill="none" stroke="#f8fbfa" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+  <span class="area-txt"><b>Clínica de estética</b><small>Protocolos e pacotes · Anamnese estética · Antes e depois</small></span>
+  <span class="area-ir">Ver como fica <i aria-hidden="true">›</i></span></a><a class="area" href="micro" data-revela style="--i:1;--a-bg:#fcf7f4;--a-sup:#ffffff;--a-tinta:#2a1e1b;--a-suave:#6e5d57;--a-acc:#9c4f62;--a-linha:#eadfd8">
+  <span class="area-simb"><svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="simbolo"><path d="M26 8V40C26 49 31 54 40 54H46" fill="none" stroke="#2a1e1b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 30C15 20 29 13 41 14C48 14.6 53 18 57 23C51 20.5 45 19.5 39 20.2C29 21.4 19 26 12 33C10 33.5 8 32 9 30Z" fill="#9c4f62" stroke="#fcf7f4" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke"/></svg></span>
+  <span class="area-txt"><b>Micropigmentação</b><small>Retoque grátis automático · Ficha de micropigmentação · Antes e depois</small></span>
+  <span class="area-ir">Ver como fica <i aria-hidden="true">›</i></span></a><a class="area" href="tatuagem" data-revela style="--i:2;--a-bg:#17151f;--a-sup:#221f2c;--a-tinta:#f2eff7;--a-suave:#a9a4b6;--a-acc:#ff5c9d;--a-linha:#34303f">
+  <span class="area-simb"><svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="simbolo"><path d="M26 8V40C26 49 31 54 40 54H46" fill="none" stroke="#f2eff7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 24H34" stroke="#17151f" stroke-width="14" stroke-linecap="round"/><path d="M14 24H34" stroke="#ff5c9d" stroke-width="9" stroke-linecap="round"/><circle cx="42.5" cy="24" r="3.7" fill="#ff5c9d"/><circle cx="50" cy="24" r="2.9" fill="#ff5c9d"/><circle cx="56.5" cy="24" r="2.2" fill="#ff5c9d"/><circle cx="62" cy="24" r="1.5" fill="#ff5c9d"/></svg></span>
+  <span class="area-txt"><b>Tatuagem</b><small>Orçamento com foto · Projetos em sessões · Flash day</small></span>
+  <span class="area-ir">Ver como fica <i aria-hidden="true">›</i></span></a><a class="area" href="piercing" data-revela style="--i:3;--a-bg:#0e1013;--a-sup:#171a1f;--a-tinta:#eef1f5;--a-suave:#9aa3ae;--a-acc:#a98bff;--a-linha:#2a2f37">
+  <span class="area-simb"><svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="simbolo"><path d="M26 8V40C26 49 31 54 40 54H46" fill="none" stroke="#eef1f5" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 24H52" stroke="#0e1013" stroke-width="8" stroke-linecap="round"/><path d="M12 24H52" stroke="#eef1f5" stroke-opacity=".55" stroke-width="3.2" stroke-linecap="round"/><circle cx="9" cy="24" r="6.4" fill="#a98bff" stroke="#0e1013" stroke-width="2.5"/><circle cx="55" cy="24" r="6.4" fill="#a98bff" stroke="#0e1013" stroke-width="2.5"/></svg></span>
+  <span class="area-txt"><b>Body piercing</b><small>Joias no estoque · Ficha e termo · Cuidados enviados</small></span>
+  <span class="area-ir">Ver como fica <i aria-hidden="true">›</i></span></a></div>
+  </div></section>
+  <section class="secao faixa"><div class="wrap numeros">
+    <div data-revela style="--i:0"><b>1 link</b><span>na bio do Instagram e no WhatsApp</span></div>
+    <div data-revela style="--i:1"><b>0 papel</b><span>a ficha chega assinada antes do cliente</span></div>
+    <div data-revela style="--i:2"><b>24 h</b><span>o lembrete sai sozinho um dia antes</span></div>
+  </div></section>
+</main>
+<footer class="rodape"><div class="wrap rodape-in"><span><span class="marca" aria-label="Tez Agência"><svg width="21" height="21" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="simbolo"><defs><linearGradient id="tzg2" gradientUnits="userSpaceOnUse" x1="13" y1="24" x2="49" y2="24"><stop offset="0" stop-color="#ff4d8d"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path d="M26 8V40C26 49 31 54 40 54H46" fill="none" stroke="#17151f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 24H49" stroke="#f7f5fa" stroke-width="14" stroke-linecap="round"/><path d="M13 24H49" stroke="url(#tzg2)" stroke-width="9" stroke-linecap="round"/></svg><span class="marca-txt"><b style="font-size:16px;font-weight:800">tez</b><span style="font-size:12px">agência</span></span></span></span><span class="suave">Agenda, ficha e financeiro para quem cuida da pele.</span>
+  <nav><a href="termos">Termos de uso</a><a href="privacidade">Privacidade</a></nav></div></footer>
 </body>
 </html>

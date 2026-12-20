@@ -1,6 +1,6 @@
 // Tez Agência: service worker simples. Deixa o painel instalável e mostra os avisos de agendamento novo.
 // Não guarda dados de clientes em cache; só abre a casca do app quando estiver sem internet.
-const CACHE = 'tez-casca-v1';
+const CACHE = 'tez-casca-v2';
 self.addEventListener('install', (ev) => { self.skipWaiting(); ev.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './app/estilo.css']).catch(() => {}))); });
 self.addEventListener('activate', (ev) => { ev.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (ev) => {
