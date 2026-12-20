@@ -1,5 +1,6 @@
 // Painel: lembretes, lista de espera, orçamentos, página do negócio (portfólio e avaliações), clientes, pacotes e vales.
 import { db, arquivos, reduzFoto } from './sb.js';
+import { secaoTodos, secaoImportar, orcamentoParaProjeto, sugestaoIA } from './mais.js';
 import { esc, $, $$, dinheiro, lerDinheiro, hoje, somaDias, dataCurta, dataLonga, noFuso, linkZap, endereco, aviso, ocupado, copiar, soDigitos } from './util.js';
 
 const modal = (html) => {
@@ -69,11 +70,25 @@ async function abrirOrcamento(o, n, pros, depois) {
       ${pros.length > 1 ? `<label class="campo"><span>Quem vai fazer</span><select name="pro"><option value="">A definir</option>${pros.map((p) => `<option value="${p.id}" ${p.id === o.profissional_id ? 'selected' : ''}>${esc(p.nome)}</option>`).join('')}</select></label>` : ''}
       <label class="campo"><span>Mensagem</span><textarea name="resposta" rows="3" maxlength="600" placeholder="Ex.: dá para fazer em uma sessão de 3 horas.">${esc(o.resposta || '')}</textarea></label>
       <p class="erro" role="alert" hidden></p>
+      <div class="ia-box" id="ia-box"><button type="button" class="btn sec" id="ia">Pedir sugestão da IA</button><small class="suave">A IA olha a descrição, as fotos e os seus preços e sugere valor, sessões e uma mensagem. Você decide.</small></div>
       <button class="btn" type="submit">Salvar e mandar no WhatsApp</button>
-      <div class="link-acoes"><button type="button" class="btn sec" data-st="aceito">Cliente aceitou</button><button type="button" class="btn sec" data-st="recusado">Recusado</button><button type="button" class="btn sec" data-st="arquivado">Arquivar</button></div>
+      <div class="link-acoes"><button type="button" class="btn sec" id="virar-projeto">Cliente aceitou: virar projeto</button><button type="button" class="btn sec" data-st="aceito">Cliente aceitou</button><button type="button" class="btn sec" data-st="recusado">Recusado</button><button type="button" class="btn sec" data-st="arquivado">Arquivar</button></div>
     </form>`);
   o.fotos.forEach(async (c, i) => { const u = await arquivos.verPrivado('referencias', c); const fig = d.querySelectorAll('#refs figure')[i]; if (fig) fig.innerHTML = u ? `<a href="${u}" target="_blank"><img src="${u}" alt="Referência ${i + 1}"></a>` : '<span class="suave pequeno">Foto indisponível</span>'; });
   const f = d.querySelector('form');
+  $('#virar-projeto', d).addEventListener('click', async () => { d.close(); try { await orcamentoParaProjeto(n, o, depois); } catch (e) { aviso(e.message, 'erro'); } });
+  $('#ia', d).addEventListener('click', (ev) => ocupado(ev.currentTarget, async () => {
+    const box = $('#ia-box', d);
+    try {
+      const s = await sugestaoIA(o.id);
+      box.innerHTML = `<b>Sugestão da IA</b><p>${s.preco_min != null ? `Entre ${dinheiro(s.preco_min)} e ${dinheiro(s.preco_max)}` : 'Sem valor sugerido'}${s.sessoes ? ` · ${s.sessoes} ${s.sessoes === 1 ? 'sessão' : 'sessões'}` : ''}${s.horas ? ` · cerca de ${s.horas} h` : ''}</p>
+        ${s.observacao ? `<p class="suave pequeno">${esc(s.observacao)}</p>` : ''}<button type="button" class="btn sec" id="usar-ia">Usar sugestão</button>`;
+      $('#usar-ia', d).addEventListener('click', () => {
+        if (s.preco_max != null) f.valor.value = ((Math.round((s.preco_min + s.preco_max) / 2 / 1000) * 1000) / 100).toFixed(2).replace('.', ',');
+        if (s.sessoes) f.sessoes.value = s.sessoes; if (s.mensagem) f.resposta.value = s.mensagem.slice(0, 600);
+      });
+    } catch (e) { box.insertAdjacentHTML('beforeend', `<p class="erro">${esc(e.message)}</p>`); }
+  }));
   $$('[data-st]', d).forEach((b) => b.addEventListener('click', async () => { try { await db.atualizar('orcamentos', { id: 'eq.' + o.id }, { status: b.dataset.st }); d.close(); depois(); } catch (e) { erroEm(d, e.message); } }));
   f.addEventListener('submit', async (ev) => {
     ev.preventDefault();
@@ -158,7 +173,7 @@ export async function abaPagina(corpo, n) {
 // ---------------- Clientes: retornos, sumidos, relatórios, pacotes e vales ----------------
 const SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 export async function abaClientes(corpo, n, params) {
-  const sec = params.get('sec') || 'retornos';
+  const sec = params.get('sec') || 'todos';
   const desde = new Date(Date.now() - 400 * 864e5).toISOString();
   const [ags, clientes, servicos] = await Promise.all([
     db.ler('agendamentos', { select: 'id,inicio,status,cliente_id,servico_id,valor_centavos,servicos(nome,retorno_dias,preco_centavos),clientes(nome,whatsapp)', inicio: 'gte.' + desde, order: 'inicio.asc', limit: '5000' }),
@@ -167,7 +182,10 @@ export async function abaClientes(corpo, n, params) {
   const hj = hoje(); const agora = Date.now();
   const futuros = new Set(ags.filter((a) => ['marcado', 'confirmado'].includes(a.status) && new Date(a.inicio) > agora).map((a) => a.cliente_id));
   const conc = ags.filter((a) => a.status === 'concluido');
-  const abas = [['retornos', 'Retornos'], ['sumidos', 'Sumidos'], ['relatorios', 'Relatórios'], ['pacotes', 'Pacotes'], ['vales', 'Vale-presente']];
+  const abas = [['todos', 'Todos'], ['retornos', 'Retornos'], ['sumidos', 'Sumidos'], ['relatorios', 'Relatórios'], ['pacotes', 'Pacotes'], ['vales', 'Vale-presente'], ...(n.papel !== 'profissional' ? [['importar', 'Importar']] : [])];
+  let extra = null;
+  if (sec === 'todos') extra = secaoTodos(n, clientes, ags, params);
+  if (sec === 'importar') extra = secaoImportar(n);
   let html = '';
   if (sec === 'retornos') {
     const ultimo = {};
@@ -224,7 +242,8 @@ export async function abaClientes(corpo, n, params) {
       ${vales.length ? vales.map((v) => `<div class="linha-pro"><div><b>${esc(v.codigo)} · ${dinheiro(v.saldo_centavos) === 'Grátis' ? 'R$ 0,00' : dinheiro(v.saldo_centavos)} de ${dinheiro(v.valor_centavos)}</b><small class="suave">${esc([v.presenteado && 'para ' + v.presenteado, v.comprador && 'de ' + v.comprador, v.validade && 'vale até ' + v.validade.split('-').reverse().join('/')].filter(Boolean).join(' · ') || 'Sem nome')}</small></div>
         <button type="button" class="btn sec" data-copia-vale="${esc(v.codigo)}" data-valor="${v.valor_centavos}" data-para="${esc(v.presenteado || '')}">Mensagem</button></div>`).join('') : '<div class="vazio-card"><p class="suave">Nenhum vale ainda. Ótimo para datas como Dia das Mães e Natal.</p></div>'}`;
   }
-  corpo.innerHTML = `<h1>Clientes</h1><nav class="filtros">${abas.map(([k, t]) => `<a href="/painel?aba=clientes&sec=${k}" data-link ${k === sec ? 'aria-current="true"' : ''}>${t}</a>`).join('')}</nav>${html}`;
+  corpo.innerHTML = `<h1>Clientes</h1><nav class="filtros">${abas.map(([k, t]) => `<a href="/painel?aba=clientes&sec=${k}" data-link ${k === sec ? 'aria-current="true"' : ''}>${t}</a>`).join('')}</nav>${extra ? extra.html : html}`;
+  extra?.ligar(corpo);
   const recarrega = () => abaClientes(corpo, n, params);
   $('#novo-pacote', corpo)?.addEventListener('click', () => formPacote(n, clientes, servicos, recarrega));
   $('#novo-vale', corpo)?.addEventListener('click', () => formVale(n, recarrega));

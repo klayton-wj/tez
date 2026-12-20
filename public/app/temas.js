@@ -7,6 +7,7 @@ export const TEMAS = {
   micro: { nome: 'Micropigmentação', curto: 'Micro', modo: 'claro', bg: '#fcf7f4', sup: '#ffffff', sup2: '#f7eee9', linha: '#eadfd8', tinta: '#2a1e1b', suave: '#6e5d57', mudo: '#9a8a84', btn: '#9c4f62', acc: '#9c4f62', accSoft: '#f5e3e7', perigo: '#b3412a', peso: 600, rCard: '24px', rCampo: '14px', sw: 7 },
   tatuagem: { nome: 'Tatuagem', curto: 'Tatuagem', modo: 'escuro', bg: '#17151f', sup: '#221f2c', sup2: '#1c1a25', linha: '#34303f', tinta: '#f2eff7', suave: '#a9a4b6', mudo: '#7d778c', btn: '#d62976', acc: '#ff5c9d', accSoft: '#3a1729', perigo: '#ff7a59', peso: 800, rCard: '22px', rCampo: '14px', sw: 9 },
   piercing: { nome: 'Body piercing', curto: 'Piercing', modo: 'escuro', bg: '#0e1013', sup: '#171a1f', sup2: '#121519', linha: '#2a2f37', tinta: '#eef1f5', suave: '#9aa3ae', mudo: '#6c747f', btn: '#6d4ae0', acc: '#a98bff', accSoft: '#241c3d', perigo: '#ff7a59', peso: 800, rCard: '12px', rCampo: '8px', sw: 9 },
+  cobalto: { nome: 'Cobalto', modo: 'claro', bg: '#f3f5fa', sup: '#ffffff', sup2: '#e9edf7', linha: '#d3daea', tinta: '#0f1a36', suave: '#47536f', mudo: '#77819a', btn: '#2346d8', acc: '#2346d8', accSoft: '#e2e8fc', perigo: '#c2410c', peso: 700, rCard: '8px', rCampo: '6px', sw: 8, titulo: "Fraunces, 'Iowan Old Style', Georgia, serif" },
   master: { nome: 'Tez Agência', modo: 'claro', bg: '#f7f5fa', sup: '#ffffff', sup2: '#f1eef6', linha: '#e4dfec', tinta: '#17151f', suave: '#5e5a6b', mudo: '#8b8698', btn: '#b81f63', acc: '#b81f63', accSoft: '#fce4ee', perigo: '#c2410c', peso: 800, rCard: '22px', rCampo: '14px', sw: 9 },
 };
 
@@ -15,9 +16,19 @@ export function aplicaTema(area) {
   const r = document.documentElement.style;
   const mapa = { bg: t.bg, sup: t.sup, sup2: t.sup2, linha: t.linha, tinta: t.tinta, suave: t.suave, mudo: t.mudo, btn: t.btn, acc: t.acc, 'acc-soft': t.accSoft, perigo: t.perigo, peso: t.peso, 'r-card': t.rCard, 'r-campo': t.rCampo };
   for (const [k, v] of Object.entries(mapa)) r.setProperty('--' + k, v);
+  r.setProperty('--fonte-titulo', t.titulo || 'inherit');
   document.documentElement.dataset.modo = t.modo;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t.bg);
 }
+
+// Os 5 visuais que o negócio pode escolher para a página (independe da área).
+export const DESIGNS = [
+  ['clinica', 'Sálvia', 'Claro, verde-sálvia, cantos bem arredondados. Calmo e limpo.'],
+  ['micro', 'Rosé', 'Claro, rosa queimado, delicado. Bom para beleza e sobrancelha.'],
+  ['tatuagem', 'Noite', 'Escuro com rosa neon, letras fortes. Cara de estúdio.'],
+  ['piercing', 'Grafite', 'Escuro com violeta, cantos retos. Moderno e metálico.'],
+  ['cobalto', 'Cobalto', 'Claro, azul cobalto, títulos com serifa e cantos retos. Ar de ateliê.'],
+];
 
 // Símbolo: o "t" é sempre o mesmo; o traço horizontal muda em cada área.
 let uid = 0;
@@ -59,28 +70,29 @@ export const SUGESTOES = {
 const SAUDE = { id: 'saude', tipo: 'multi', titulo: 'Você tem alguma dessas condições?', ajuda: 'Marque todas que valem para você.',
   opcoes: ['Diabetes', 'Pressão alta', 'Problema no coração', 'Epilepsia ou convulsões', 'Hemofilia ou uso de anticoagulante', 'Hepatite ou HIV', 'Gestante ou amamentando'] };
 const ALERGIAS = { id: 'alergias', tipo: 'texto', titulo: 'Tem alguma alergia?', ajuda: 'Remédios, látex, cosméticos, metais, alimentos. Deixe em branco se não tiver.' };
+const IMAGEM = { id: 'uso_imagem', tipo: 'sim_nao', titulo: 'Autoriza o uso de fotos do resultado no portfólio e nas redes do negócio?', ajuda: 'Sem mostrar seu rosto, se você preferir. Você pode mudar de ideia quando quiser.' };
 const REMEDIOS = { id: 'medicamentos', tipo: 'texto', titulo: 'Usa algum medicamento?', ajuda: 'Escreva o nome. Deixe em branco se não usar.' };
 
 export const FICHAS = {
   clinica: { modelo: 'clinica-v1', perguntas: [SAUDE, ALERGIAS, REMEDIOS,
     { id: 'acidos', tipo: 'sim_nao', titulo: 'Usou ácidos ou isotretinoína (Roacutan) nos últimos 6 meses?' },
     { id: 'sol', tipo: 'sim_nao', titulo: 'Tomou sol forte ou fez bronzeamento nos últimos 15 dias?' },
-    { id: 'procedimentos', tipo: 'texto', titulo: 'Fez algum procedimento estético recente?', ajuda: 'Botox, preenchimento, laser, peeling. Conte quando foi.' }],
+    { id: 'procedimentos', tipo: 'texto', titulo: 'Fez algum procedimento estético recente?', ajuda: 'Botox, preenchimento, laser, peeling. Conte quando foi.' }, IMAGEM],
     termo: 'Declaro que as informações acima são verdadeiras, que recebi as orientações sobre o procedimento e seus cuidados e que vou avisar a clínica se algo mudar antes do atendimento.' },
   micro: { modelo: 'micro-v1', perguntas: [SAUDE, ALERGIAS, REMEDIOS,
     { id: 'queloide', tipo: 'sim_nao', titulo: 'Tem tendência a queloide ou cicatrização difícil?' },
     { id: 'roacutan', tipo: 'sim_nao', titulo: 'Usou isotretinoína (Roacutan) nos últimos 6 meses?' },
     { id: 'herpes', tipo: 'sim_nao', titulo: 'Tem herpes labial? (importante para lábios)' },
-    { id: 'anterior', tipo: 'texto', titulo: 'Já fez micropigmentação nessa região?', ajuda: 'Conte quando e se ficou algum pigmento.' }],
+    { id: 'anterior', tipo: 'texto', titulo: 'Já fez micropigmentação nessa região?', ajuda: 'Conte quando e se ficou algum pigmento.' }, IMAGEM],
     termo: 'Declaro que as informações acima são verdadeiras, que entendi como funciona a micropigmentação, que o resultado final depende da minha pele e do retoque, e que vou seguir os cuidados indicados.' },
   tatuagem: { modelo: 'tatuagem-v1', perguntas: [SAUDE, ALERGIAS, REMEDIOS,
     { id: 'queloide', tipo: 'sim_nao', titulo: 'Tem tendência a queloide ou cicatrização difícil?' },
     { id: 'pele', tipo: 'sim_nao', titulo: 'Tem alguma doença de pele no local da tatuagem?' },
-    { id: 'alcool', tipo: 'sim_nao', titulo: 'Vai ingerir álcool nas 24 horas antes da sessão?' }],
+    { id: 'alcool', tipo: 'sim_nao', titulo: 'Vai ingerir álcool nas 24 horas antes da sessão?' }, IMAGEM],
     termo: 'Declaro que as informações acima são verdadeiras, que recebi as orientações sobre o procedimento de tatuagem, seus riscos e os cuidados depois da sessão, e que a tatuagem é permanente.' },
   piercing: { modelo: 'piercing-v1', perguntas: [SAUDE, ALERGIAS, REMEDIOS,
     { id: 'metais', tipo: 'sim_nao', titulo: 'Tem alergia a algum metal, como níquel?' },
-    { id: 'queloide', tipo: 'sim_nao', titulo: 'Tem tendência a queloide ou cicatrização difícil?' }],
+    { id: 'queloide', tipo: 'sim_nao', titulo: 'Tem tendência a queloide ou cicatrização difícil?' }, IMAGEM],
     termo: 'Declaro que as informações acima são verdadeiras, que recebi as orientações sobre a perfuração, seus riscos e os cuidados de cicatrização, e que vou seguir os cuidados indicados.' },
 };
 

@@ -5,6 +5,7 @@ import { abaPlano, situacao } from './plano.js';
 import { blocoAvisos, abaOrcamentos, abaPagina, abaClientes } from './crescer.js';
 import { campoSenha, ligaSenha, confereSenhaNova } from './senha.js';
 import { abaFinanceiro, abaEstoque, modalConcluir, modalMaterial } from './negocio.js';
+import { abaProjetos, abaFlash, abaRepasse, abaDesign, abaConexoes, avisosNovos, modalFotos, modalProjeto, blocoRetoques } from './mais.js';
 import { BASE } from './config.js';
 import { caminho, endereco, esc, $, $$, dinheiro, lerDinheiro, duracao, hoje, somaDias, dataLonga, dataCurta, noFuso, mascaraZap, soDigitos, linkZap, slugDe, aviso, copiar, ocupado } from './util.js';
 
@@ -183,12 +184,19 @@ export async function telaPainel(app, params) {
   }
   let papel = 'profissional';
   try { papel = await db.rpc('meu_papel'); } catch { /* menor acesso */ }
-  aplicaTema(negocio.area);
+  aplicaTema(negocio.design || negocio.area);
   let aba = params.get('aba') || 'agenda';
-  const TODAS = [['agenda', 'Agenda'], ['link', 'Meu link'], ['orcamentos', 'Orçamentos'], ['clientes', 'Clientes'], ['pagina', 'Página'], ['financeiro', 'Financeiro'], ['estoque', 'Estoque'], ['equipe', 'Equipe'], ['servicos', 'Serviços'], ['horarios', 'Horários'], ['dados', 'Dados'], ['plano', 'Plano']];
-  const PODE = { dono: TODAS.map((x) => x[0]), recepcao: ['agenda', 'link', 'orcamentos', 'clientes', 'estoque'], profissional: ['agenda', 'orcamentos'] };
-  const semEstoque = ['solo'].includes(negocio.plano);
-  const ABAS = TODAS.filter(([k]) => (PODE[papel] || PODE.profissional).includes(k) && !(k === 'estoque' && semEstoque));
+  // 4 grupos no topo; cada grupo tem as suas seções
+  const NOMES = { agenda: 'Agenda', orcamentos: 'Orçamentos', projetos: 'Projetos', flash: 'Flash day', link: 'Meu link', clientes: 'Clientes', financeiro: 'Resumo', repasse: 'Equipe e cadeiras', estoque: negocio.area === 'piercing' ? 'Joias e estoque' : 'Estoque', plano: 'Plano', pagina: 'Página', design: 'Design', servicos: 'Serviços', horarios: 'Horários', equipe: 'Equipe', dados: 'Dados', conexoes: 'Conexões' };
+  const GRUPOS = [['agenda', 'Agenda', ['agenda', 'orcamentos', 'projetos', 'flash', 'link']], ['clientes', 'Clientes', ['clientes']],
+    ['dinheiro', 'Dinheiro', ['financeiro', 'repasse', 'estoque', 'plano']], ['pagina', 'Minha página', ['pagina', 'design', 'servicos', 'horarios', 'equipe', 'dados', 'conexoes']]];
+  const PODE = { dono: Object.keys(NOMES), recepcao: ['agenda', 'orcamentos', 'projetos', 'flash', 'link', 'clientes', 'estoque'], profissional: ['agenda', 'orcamentos', 'projetos'] };
+  const semEstoque = ['solo'].includes(negocio.plano) || negocio.usa_estoque === false;
+  const pode = (k) => (PODE[papel] || PODE.profissional).includes(k) && !(k === 'estoque' && semEstoque) && !(k === 'flash' && !['tatuagem', 'piercing'].includes(negocio.area))
+    && !(k === 'repasse' && negocio.plano === 'solo');
+  const grupos = GRUPOS.map(([g, t, abas]) => [g, t, abas.filter(pode)]).filter(([, , abas]) => abas.length);
+  if (!grupos.some(([, , abas]) => abas.includes(aba))) aba = 'agenda';
+  const grupo = grupos.find(([, , abas]) => abas.includes(aba));
   negocio.papel = papel;
   const teste = negocio.plano === 'teste';
   const diasTeste = Math.round((new Date(negocio.teste_ate + 'T12:00:00Z') - new Date(hoje() + 'T12:00:00Z')) / 864e5);
@@ -198,13 +206,15 @@ export async function telaPainel(app, params) {
       <span class="p-nome">${esc(negocio.nome)}</span>
       <button type="button" class="btn-link" id="sair">Sair</button></header>
     ${papel === 'dono' && sit ? `<p class="faixa ${sit.tipo}">${esc(sit.txt)} ${aba !== 'plano' ? `<a href="/painel?aba=plano" data-link>${sit.acao}</a>` : ''}</p>` : ''}
-    <nav class="p-abas" aria-label="Seções">${ABAS.map(([k, t]) => `<a href="/painel?aba=${k}" data-link ${k === aba ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
+    <nav class="p-abas" aria-label="Seções">${grupos.map(([g, t, abas]) => `<a href="/painel?aba=${abas[0]}" data-link ${g === grupo[0] ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
+    ${grupo[2].length > 1 ? `<nav class="filtros p-sub" aria-label="${esc(grupo[1])}">${grupo[2].map((k) => `<a href="/painel?aba=${k}" data-link ${k === aba ? 'aria-current="true"' : ''}>${NOMES[k]}</a>`).join('')}</nav>` : ''}
     <main class="p-corpo" id="corpo"><p class="carregando">Carregando…</p></main>
   </div>`;
   $('#sair', app).addEventListener('click', async () => { await auth.sair(); ir('/'); });
   const corpo = $('#corpo', app);
-  const telas = { orcamentos: abaOrcamentos, clientes: abaClientes, pagina: abaPagina, plano: abaPlano, agenda: abaAgenda, link: abaLink, financeiro: abaFinanceiro, estoque: abaEstoque, equipe: abaEquipe, servicos: abaServicos, horarios: abaHorarios, dados: abaDados };
-  if (!ABAS.some(([k]) => k === aba)) aba = 'agenda';
+  const telas = { orcamentos: abaOrcamentos, clientes: abaClientes, pagina: abaPagina, plano: abaPlano, agenda: abaAgenda, link: abaLink, financeiro: abaFinanceiro, estoque: abaEstoque, equipe: abaEquipe, servicos: abaServicos, horarios: abaHorarios, dados: abaDados,
+    projetos: abaProjetos, flash: abaFlash, repasse: abaRepasse, design: abaDesign, conexoes: abaConexoes };
+  avisosNovos(negocio);
   try { await (telas[aba] || abaAgenda)(corpo, negocio, params); }
   catch (e) { corpo.innerHTML = `<p class="erro">${esc(e.message)}</p>`; }
 }
@@ -221,7 +231,7 @@ async function abaAgenda(corpo, n, params) {
   const inicio = new Date(desde + 'T00:00:00-03:00').toISOString();
   const filtroPro = params.get('pro');
   const [todos, pros] = await Promise.all([db.ler('agendamentos', {
-    select: 'id,inicio,fim,status,codigo,observacao,profissional_id,servico_id,cliente_id,remarcacoes,cancelado_por,valor_centavos,forma_pagamento,sinal_centavos,sinal_status,lembrete_em,confirmado_cliente_em,servicos(nome,preco_centavos,duracao_min),clientes(nome,whatsapp,nascimento),fichas(id,assinada_em,respostas,assinatura_nome,modelo)',
+    select: 'id,inicio,fim,status,codigo,observacao,profissional_id,servico_id,cliente_id,remarcacoes,cancelado_por,valor_centavos,forma_pagamento,sinal_centavos,sinal_status,lembrete_em,confirmado_cliente_em,projeto_id,retoque_de,flash_id,servicos(nome,preco_centavos,duracao_min),clientes(nome,whatsapp,nascimento),fichas(id,assinada_em,respostas,assinatura_nome,modelo)',
     inicio: 'gte.' + inicio, order: 'inicio.asc', limit: '500' }),
     db.ler('profissionais', { select: 'id,nome,cor,atende', ativo: 'eq.true', order: 'ordem.asc,criado_em.asc' })]);
   const proDe = Object.fromEntries(pros.map((p) => [p.id, p]));
@@ -235,11 +245,12 @@ async function abaAgenda(corpo, n, params) {
   const totalHoje = (grupos[hj] || []).filter((a) => a.status !== 'cancelado');
   const previsto = totalHoje.reduce((s, a) => s + (a.servicos?.preco_centavos || 0), 0);
   const avisos = n.papel !== 'profissional' ? await blocoAvisos(n, todos) : { html: '', ligar: () => {} };
+  const retoques = n.papel !== 'profissional' ? await blocoRetoques(n) : { html: '', ligar: () => {} };
   corpo.innerHTML = `
     <div class="p-titulo"><h1>Agenda</h1><a class="btn-link" href="${params.get('ver') === 'antigos' ? urlCom({}).replace(/&?ver=antigos/, '') : urlCom({ ver: 'antigos' })}" data-link>${params.get('ver') === 'antigos' ? 'Ver só os próximos' : 'Ver também os últimos 60 dias'}</a></div>
     ${n.papel !== 'profissional' && atendem.length > 1 ? `<nav class="filtros" aria-label="Profissional"><a href="${urlCom({ pro: '' }).replace(/&?pro=/, '')}" data-link ${!filtroPro ? 'aria-current="true"' : ''}>Todos</a>
       ${atendem.map((p) => `<a href="${urlCom({ pro: p.id })}" data-link ${filtroPro === p.id ? 'aria-current="true"' : ''}><i class="bolinha" style="background:${esc(p.cor)}"></i>${esc(p.nome)}</a>`).join('')}</nav>` : ''}
-    ${avisos.html}
+    ${avisos.html}${retoques.html}
     <p class="suave">${totalHoje.length ? `Hoje: ${totalHoje.length} ${totalHoje.length === 1 ? 'horário' : 'horários'} · ${dinheiro(previsto)} previstos` : 'Nenhum horário hoje.'}</p>
     ${ativos.length ? Object.entries(grupos).map(([data, itens]) => `
       <section class="dia-grupo"><h2 class="h3">${data === hj ? 'Hoje · ' : data === somaDias(hj, 1) ? 'Amanhã · ' : ''}${esc(dataLonga(data))}</h2>
@@ -257,6 +268,9 @@ async function abaAgenda(corpo, n, params) {
     catch (e) { aviso(e.message, 'erro'); }
   }));
   avisos.ligar(corpo, () => abaAgenda(corpo, n, params));
+  retoques.ligar(corpo);
+  $$('[data-fotos]', corpo).forEach((b) => b.addEventListener('click', () => { const a = lista.find((x) => x.id === b.dataset.fotos); modalFotos(n, a.cliente_id, a.clientes?.nome, a.id); }));
+  $$('[data-projeto]', corpo).forEach((b) => b.addEventListener('click', () => modalProjeto(n, lista.find((x) => x.id === b.dataset.projeto), () => abaAgenda(corpo, n, params))));
   $$('[data-sinal]', corpo).forEach((b) => b.addEventListener('click', async () => {
     try { await db.atualizar('agendamentos', { id: 'eq.' + b.dataset.sinal }, { sinal_status: b.dataset.sinalSt }); aviso(b.dataset.sinalSt === 'pago' ? 'Sinal marcado como pago.' : 'Sinal dispensado.'); abaAgenda(corpo, n, params); }
     catch (e) { aviso(e.message, 'erro'); }
@@ -281,12 +295,13 @@ function cartao(a, n, pro, mostraPro) {
     <div class="ag-hora"><b>${hora}</b><span>${fimH}</span></div>
     <div class="ag-info"><b>${esc(c.nome)}</b><span>${esc(s.nome)} · ${a.status === 'concluido' && a.valor_centavos != null ? `${dinheiro(a.valor_centavos)} cobrado${a.forma_pagamento ? ' no ' + { pix: 'Pix', cartao: 'cartão', dinheiro: 'dinheiro', outro: 'outro meio' }[a.forma_pagamento] : ''}` : dinheiro(s.preco_centavos)}</span>
       ${mostraPro && pro ? `<span class="ag-pro"><i class="bolinha" style="background:${esc(pro.cor)}"></i>${esc(pro.nome)}</span>` : ''}
-      <span class="chips"><span class="chip ${ficha ? 'ok' : 'pend'}">${ficha ? 'Ficha assinada' : 'Ficha pendente'}</span>${a.remarcacoes ? '<span class="chip pend">Remarcado</span>' : ''}${a.confirmado_cliente_em ? '<span class="chip ok">Confirmou presença</span>' : ''}${a.sinal_status === 'pendente' && a.status !== 'cancelado' ? `<span class="chip vence">Sinal ${dinheiro(a.sinal_centavos)} pendente</span>` : a.sinal_status === 'pago' ? '<span class="chip ok">Sinal pago</span>' : ''}${a.status === 'cancelado' && a.cancelado_por === 'cliente' ? '<span class="chip pend">Cancelado pelo cliente</span>' : ''}</span>
+      <span class="chips"><span class="chip ${ficha ? 'ok' : 'pend'}">${ficha ? 'Ficha assinada' : 'Ficha pendente'}</span>${a.remarcacoes ? '<span class="chip pend">Remarcado</span>' : ''}${a.confirmado_cliente_em ? '<span class="chip ok">Confirmou presença</span>' : ''}${a.sinal_status === 'pendente' && a.status !== 'cancelado' ? `<span class="chip vence">Sinal ${dinheiro(a.sinal_centavos)} pendente</span>` : a.sinal_status === 'pago' ? '<span class="chip ok">Sinal pago</span>' : ''}${a.status === 'cancelado' && a.cancelado_por === 'cliente' ? '<span class="chip pend">Cancelado pelo cliente</span>' : ''}${a.retoque_de ? '<span class="chip ok">Retoque grátis</span>' : ''}${a.flash_id ? '<span class="chip ok">Flash day</span>' : ''}${a.projeto_id ? '<span class="chip pend">Projeto</span>' : ''}${ficha?.respostas?.uso_imagem === true ? '<span class="chip ok">Autorizou fotos</span>' : ''}</span>
       <span class="ag-acoes">
         ${ficha ? `<button type="button" class="btn-link" data-ficha="${a.id}">Ver ficha</button>` : ''}
         ${n.papel !== 'profissional' && ['marcado', 'confirmado'].includes(a.status) ? `<button type="button" class="btn-link" data-remarcar="${a.id}">Remarcar</button>` : ''}
         ${a.sinal_status === 'pendente' && a.status !== 'cancelado' && n.papel !== 'profissional' ? `<button type="button" class="btn-link" data-sinal="${a.id}" data-sinal-st="pago">Sinal pago</button><button type="button" class="btn-link" data-sinal="${a.id}" data-sinal-st="dispensado">Dispensar sinal</button>` : ''}
-        ${a.status !== 'cancelado' ? `<button type="button" class="btn-link" data-material="${a.id}">Material</button>` : ''}
+        ${a.status !== 'cancelado' && n.usa_estoque !== false && n.plano !== 'solo' ? `<button type="button" class="btn-link" data-material="${a.id}">Material</button>` : ''}
+        ${a.status !== 'cancelado' ? `<button type="button" class="btn-link" data-fotos="${a.id}">Fotos</button><button type="button" class="btn-link" data-projeto="${a.id}">${a.projeto_id ? 'Projeto' : 'Ligar a projeto'}</button>` : ''}
         ${a.status === 'concluido' ? `<button type="button" class="btn-link" data-valor="${a.id}">${a.valor_centavos == null ? 'Informar valor' : 'Valor'}</button>` : ''}
         ${c.whatsapp ? `<a class="btn-link" href="${linkZap(c.whatsapp, msg)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
         <label class="sel-status"><span class="sr">Status de ${esc(c.nome)}</span><select data-status="${a.id}">${Object.entries(STATUS).map(([k, t]) => `<option value="${k}" ${k === a.status ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
@@ -300,9 +315,9 @@ function mostraFicha(a, n) {
   const linhas = modelo.perguntas.map((p) => {
     let v = f.respostas[p.id];
     if (p.tipo === 'multi') v = v && v.length ? v.join(', ') : 'Nenhuma';
-    else if (p.tipo === 'sim_nao') v = v ? 'Sim' : 'Não';
+    else if (p.tipo === 'sim_nao') v = v === undefined ? 'Não perguntado' : v ? 'Sim' : 'Não';
     else v = v || 'Nada informado';
-    const alerta = (p.tipo === 'multi' && f.respostas[p.id]?.length) || (p.tipo === 'sim_nao' && f.respostas[p.id]) || (p.tipo === 'texto' && f.respostas[p.id]);
+    const alerta = p.id !== 'uso_imagem' && ((p.tipo === 'multi' && f.respostas[p.id]?.length) || (p.tipo === 'sim_nao' && f.respostas[p.id]) || (p.tipo === 'texto' && f.respostas[p.id]));
     return `<div class="resp${alerta ? ' atencao' : ''}"><dt>${esc(p.titulo)}</dt><dd>${esc(v)}</dd></div>`;
   }).join('');
   const quando = new Date(f.assinada_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' });
@@ -340,8 +355,11 @@ function editorServicos(lista) {
     <label class="campo curto"><span>Duração</span><select name="dur">${opDur(s.duracao_min)}</select></label>
     <label class="campo curto"><span>Preço (R$)</span><input name="preco" inputmode="decimal" value="${s.preco_centavos == null ? '' : (s.preco_centavos / 100).toFixed(2).replace('.', ',')}" placeholder="Sob orçamento"></label>
     <button type="button" class="ico remover" aria-label="Remover ${esc(s.nome || 'serviço')}">✕</button>
-    <details class="cuidados-ed" ${s.cuidados || s.retorno_dias ? 'open' : ''}><summary>Cuidados e retorno (opcional)</summary>
+    <details class="cuidados-ed" ${s.cuidados || s.retorno_dias || s.retoque_servico_id ? 'open' : ''}><summary>Cuidados, retorno e retoque (opcional)</summary>
       <label class="campo"><span>Lembrar o cliente de voltar depois de</span><select name="retorno">${[['', 'Sem retorno'], [15, '15 dias'], [30, '30 dias'], [45, '45 dias'], [60, '60 dias'], [90, '90 dias'], [180, '6 meses'], [365, '1 ano']].map(([v, t]) => `<option value="${v}" ${String(s.retorno_dias || '') === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      ${s.id ? `<div class="duas"><label class="campo"><span>Retoque grátis</span><select name="retoque"><option value="">Sem retoque grátis</option>${lista.filter((x) => x.id && x.id !== s.id).map((x) => `<option value="${x.id}" ${x.id === s.retoque_servico_id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></label>
+      <label class="campo"><span>Liberar o retoque depois de</span><select name="retoque_dias">${[15, 21, 30, 45, 60, 90].map((d) => `<option value="${d}" ${(s.retoque_dias || 30) === d ? 'selected' : ''}>${d} dias</option>`).join('')}</select></label></div>
+      <p class="suave pequeno">Com retoque grátis, o cliente recebe um link para marcar o retoque sem pagar nada, até 30 dias depois do prazo.</p>` : ''}
       <label class="campo"><span class="sr">Cuidados depois de ${esc(s.nome)}</span><textarea name="cuidados" rows="3" maxlength="2000" placeholder="Um cuidado por linha. Em branco, usamos os cuidados padrão da sua área.">${esc(s.cuidados || '')}</textarea></label></details></div>`;
   return { html: `<div id="servs">${lista.map(linha).join('')}</div><button type="button" class="btn sec" id="add-serv">+ Adicionar serviço</button>
     <p class="suave pequeno">Deixe o preço em branco para mostrar "Sob orçamento". Escreva 0 para "Grátis".</p>`,
@@ -355,7 +373,8 @@ function editorServicos(lista) {
     ler(raiz) {
       return $$('#servs .serv-linha', raiz).map((l, ordem) => ({ id: l.dataset.id || null, nome: l.querySelector('[name=nome]').value.trim(),
         duracao_min: Number(l.querySelector('[name=dur]').value), preco_centavos: lerDinheiro(l.querySelector('[name=preco]').value), ordem,
-        cuidados: l.querySelector('[name=cuidados]')?.value.trim() || null, retorno_dias: Number(l.querySelector('[name=retorno]')?.value) || null }));
+        cuidados: l.querySelector('[name=cuidados]')?.value.trim() || null, retorno_dias: Number(l.querySelector('[name=retorno]')?.value) || null,
+        retoque_servico_id: l.querySelector('[name=retoque]')?.value || null, retoque_dias: l.querySelector('[name=retoque]')?.value ? Number(l.querySelector('[name=retoque_dias]').value) : null }));
     } };
   function ligaRemover(raiz) { $$('.remover', raiz).forEach((b) => { b.onclick = () => b.closest('.serv-linha').remove(); }); }
 }
@@ -375,7 +394,7 @@ async function abaServicos(corpo, n) {
         const ficam = new Set(novos.filter((s) => s.id).map((s) => s.id));
         for (const s of lista) if (!ficam.has(s.id)) await db.atualizar('servicos', { id: 'eq.' + s.id }, { ativo: false });
         for (const s of novos) {
-          const campos = { nome: s.nome, duracao_min: s.duracao_min, preco_centavos: s.preco_centavos, ordem: s.ordem, cuidados: s.cuidados, retorno_dias: s.retorno_dias };
+          const campos = { nome: s.nome, duracao_min: s.duracao_min, preco_centavos: s.preco_centavos, ordem: s.ordem, cuidados: s.cuidados, retorno_dias: s.retorno_dias, ...(s.id ? { retoque_servico_id: s.retoque_servico_id, retoque_dias: s.retoque_dias } : {}) };
           if (s.id) await db.atualizar('servicos', { id: 'eq.' + s.id }, campos);
           else {
             const [novo] = await db.inserir('servicos', { ...campos, negocio_id: n.id });
@@ -447,7 +466,8 @@ async function abaDados(corpo, n) {
       <label class="campo"><span>Endereço</span><input name="endereco" value="${esc(n.endereco || '')}" maxlength="160" placeholder="Rua e número"></label>
       <div class="duas"><label class="campo"><span>Bairro</span><input name="bairro" value="${esc(n.bairro || '')}" maxlength="80"></label>
       <label class="campo"><span>Cidade</span><input name="cidade" value="${esc(n.cidade || '')}" maxlength="80"></label></div>
-      <label class="campo"><span>Chave Pix</span><input name="chave_pix" value="${esc(n.chave_pix || '')}" maxlength="120"><small>Vai ser usada para o sinal antes da sessão, na próxima etapa.</small></label>
+      <label class="campo"><span>Chave Pix</span><input name="chave_pix" value="${esc(n.chave_pix || '')}" maxlength="120"><small>Usada no sinal por Pix. Também dá para mudar na aba Página.</small></label>
+      ${n.plano !== 'solo' ? `<label class="check"><input type="checkbox" name="usa_estoque" ${n.usa_estoque !== false ? 'checked' : ''}><span>Usar controle de estoque<small>Lotes, validade e material usado em cada cliente. Desligue se não precisar.</small></span></label>` : ''}
       <label class="campo"><span>Endereço do link</span><span class="prefixo"><span>${esc(location.host + BASE)}/e/</span><input name="slug" value="${esc(n.slug)}" maxlength="40"></span><small>Se mudar, o link antigo para de funcionar.</small></label>
       <p class="erro" id="erro" role="alert" hidden></p><button class="btn" type="submit">Salvar dados</button>
     </form>`;
@@ -467,9 +487,11 @@ async function abaDados(corpo, n) {
       try {
         if (slug !== n.slug && !(await db.rpc('slug_livre', { p_slug: slug }))) return falha('Esse endereço já está em uso. Escolha outro.', f.slug);
         const campos = { nome: f.nome.value.trim(), whatsapp: zap || null, endereco: f.endereco.value.trim() || null, bairro: f.bairro.value.trim() || null,
-          cidade: f.cidade.value.trim() || null, chave_pix: f.chave_pix.value.trim() || null, slug };
+          cidade: f.cidade.value.trim() || null, chave_pix: f.chave_pix.value.trim() || null, slug, ...(f.usa_estoque ? { usa_estoque: f.usa_estoque.checked } : {}) };
         await db.atualizar('negocios', { id: 'eq.' + n.id }, campos);
+        const mudouEstoque = f.usa_estoque && f.usa_estoque.checked !== (n.usa_estoque !== false);
         Object.assign(n, campos); aviso('Dados salvos.');
+        if (mudouEstoque) return ir('/painel?aba=dados');
         document.querySelector('.p-nome').textContent = n.nome;
       } catch (e) { falha(e.message); }
     });
@@ -593,7 +615,7 @@ async function abaEquipe(corpo, n) {
     <div class="equipe">${pros.map((p) => `<article class="pessoa">
       <span class="avatar" style="background:${esc(p.cor)}">${esc(p.nome.slice(0, 2).toUpperCase())}</span>
       <div class="pessoa-info"><b>${esc(p.nome)}</b>
-        <span>${PAPEIS[p.papel]}${p.atende ? ` · ${p.profissional_servicos.length} ${p.profissional_servicos.length === 1 ? 'serviço' : 'serviços'}` : ' · não atende clientes'}${Number(p.comissao_pct) ? ` · comissão ${String(Number(p.comissao_pct)).replace('.', ',')}%` : ''}</span>
+        <span>${PAPEIS[p.papel]}${p.atende ? ` · ${p.profissional_servicos.length} ${p.profissional_servicos.length === 1 ? 'serviço' : 'serviços'}` : ' · não atende clientes'}${Number(p.comissao_pct) ? ` · comissão ${String(Number(p.comissao_pct)).replace('.', ',')}%` : ''}${p.aluguel_centavos ? ` · cadeira ${dinheiro(p.aluguel_centavos)}/mês` : ''}${p.convidado_ate ? ` · convidado até ${esc(p.convidado_ate.split('-').reverse().join('/'))}` : ''}</span>
         <span class="pequeno suave">${acesso(p)}${p.email ? ' · ' + esc(p.email) : ''}</span></div>
       <button type="button" class="btn-link" data-editar="${p.id}">Editar</button></article>`).join('')}</div>`;
   $('#novo', corpo).addEventListener('click', () => formPessoa(null));
@@ -612,6 +634,8 @@ async function abaEquipe(corpo, n) {
       <label class="check"><input type="checkbox" name="atende" ${p.atende ? 'checked' : ''}><span>Atende clientes (aparece no link)</span></label>
       <fieldset class="faz" ${p.atende ? '' : 'hidden'}><legend>Serviços que faz</legend>${servicos.map((s) => `<label class="check"><input type="checkbox" name="servico" value="${s.id}" ${faz.has(s.id) ? 'checked' : ''}><span>${esc(s.nome)}</span></label>`).join('') || '<p class="suave">Cadastre serviços na aba Serviços.</p>'}</fieldset>
       <label class="campo" ${n.plano === 'solo' ? 'hidden' : ''}><span>Comissão (%)</span><input name="comissao" inputmode="decimal" value="${String(Number(p.comissao_pct) || 0).replace('.', ',')}"><small>Parte do valor de cada atendimento que fica com a pessoa.</small></label>
+      ${p.papel === 'dono' ? '' : `<div class="duas" ${n.plano === 'solo' ? 'hidden' : ''}><label class="campo"><span>Aluguel de cadeira por mês (R$)</span><input name="aluguel" inputmode="decimal" value="${p.aluguel_centavos ? (p.aluguel_centavos / 100).toFixed(2).replace('.', ',') : ''}" placeholder="Não paga"><small>Valor fixo que a pessoa paga ao estúdio.</small></label>
+      <label class="campo"><span>Convidado até (guest)</span><input name="convidado" type="date" value="${esc(p.convidado_ate || '')}"><small>Depois dessa data some do link sozinho.</small></label></div>`}
       ${p.papel === 'dono' ? '' : `<label class="campo"><span>E-mail para acessar o painel (opcional)</span><input name="email" type="email" value="${esc(p.email || '')}" maxlength="120"><small>A pessoa cria a conta com este e-mail e entra direto na sua equipe.</small></label>`}
       <p class="erro" role="alert" hidden></p>
       <div class="onb-botoes">${!novo && p.papel !== 'dono' ? '<button type="button" class="btn sec" data-remover>Remover da equipe</button>' : ''}<button class="btn" type="submit">Salvar</button></div>
@@ -639,7 +663,7 @@ async function abaEquipe(corpo, n) {
       if (f.atende.checked && !escolhidos.length && servicos.length) return falha('Marque pelo menos um serviço que a pessoa faz.');
       await ocupado(f.querySelector('[type=submit]'), async () => {
         try {
-          const campos = { nome, cor: f.cor.value, atende: f.atende.checked, comissao_pct: com, ...(p.papel === 'dono' ? {} : { papel: f.papel.value, email: email || null }) };
+          const campos = { nome, cor: f.cor.value, atende: f.atende.checked, comissao_pct: com, ...(p.papel === 'dono' ? {} : { papel: f.papel.value, email: email || null, aluguel_centavos: lerDinheiro(f.aluguel.value) || null, convidado_ate: f.convidado.value || null }) };
           let id = p.id;
           if (novo) {
             const [criado] = await db.inserir('profissionais', { ...campos, negocio_id: n.id, ordem: pros.length });

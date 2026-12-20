@@ -2,7 +2,7 @@
 import { db, arquivos, reduzFoto } from './sb.js';
 import { brCode, qrSvg } from './pix.js';
 import { TEMAS, FICHAS, TEXTOS, CUIDADOS, aplicaTema, marca } from './temas.js';
-import { caminho, esc, $, $$, dinheiro, duracao, hoje, somaDias, diaSemana, dataLonga, dataCurta, noFuso, mascaraZap, mascaraData, lerData, linkZap, copiar, ocupado } from './util.js';
+import { caminho, esc, $, $$, dinheiro, duracao, hoje, somaDias, diaSemana, dataLonga, dataCurta, noFuso, mascaraZap, mascaraData, lerData, linkZap, copiar, ocupado, aviso } from './util.js';
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const GENERICAS = /^(estudio|estúdio|studio|clinica|clínica|atelie|ateliê|espaco|espaço|instituto|centro|casa|de|da|do|das|dos|e)$/i;
@@ -21,14 +21,14 @@ function topo(n, etapa) {
   </header>`;
 }
 
-const rodape = () => `<footer class="pub-rodape">Agendamento por <a href="/vitrine" data-link class="logo-link" style="min-height:auto">${marca('master', 14)}</a></footer>`;
+const rodape = () => `<footer class="pub-rodape">Agendamento por <a href="/inicio" class="logo-link" style="min-height:auto">${marca('master', 14)}</a></footer>`;
 
 export async function telaAgendar(app, slug) {
   app.innerHTML = '<p class="carregando">Carregando…</p>';
   let n;
   try { n = await db.rpc('pagina_publica', { p_slug: slug }); } catch (e) { return erroTela(app, e.message); }
   if (!n) return erroTela(app, 'Este link de agendamento não existe ou não está ativo. Confira o endereço com quem te mandou.');
-  aplicaTema(n.area);
+  aplicaTema(n.design || n.area);
   document.title = `Agendar · ${n.nome}`;
   const fuso = 'America/Sao_Paulo';
   const hj = hoje(fuso);
@@ -196,7 +196,7 @@ export async function telaAgendamento(app, codigo) {
   let a;
   try { a = await db.rpc('ver_agendamento', { p_codigo: codigo }); } catch (e) { return erroTela(app, e.message); }
   if (!a) return erroTela(app, 'Não encontramos esse agendamento. Confira o link que você recebeu.');
-  const n = a.negocio; aplicaTema(n.area);
+  const n = a.negocio; aplicaTema(n.design || n.area);
   document.title = `Seu horário · ${n.nome}`;
   const { data, hora } = noFuso(a.inicio, n.fuso);
   const aberto = !['cancelado', 'concluido', 'faltou'].includes(a.status);
@@ -225,7 +225,14 @@ export async function telaAgendamento(app, codigo) {
       <div><p class="r1">${hora} · ${esc(a.servico)}</p>${a.profissional && a.profissional !== 'Eu' ? `<p class="suave">com ${esc(a.profissional)}</p>` : ''}<p class="suave">${duracao(a.duracao_min)} · ${dinheiro(a.preco_centavos)}</p>
       ${n.endereco || n.bairro ? `<p class="suave">${esc([n.endereco, n.bairro, n.cidade].filter(Boolean).join(' · '))}</p>` : ''}</div>
     </section>
-    ${aberto && !jaFoi && a.sinal_status === 'pendente' && a.pix ? `<section class="card pix" aria-labelledby="pix-t"><h2 class="h3" id="pix-t">Pague o sinal de ${dinheiro(a.sinal_centavos)} por Pix</h2>
+    ${a.projeto ? `<section class="card"><h2 class="h3">${esc(a.projeto.titulo)}</h2><p>Sessão ${a.projeto.sessao}${a.projeto.sessoes_previstas ? ' de ' + a.projeto.sessoes_previstas : ''}${a.projeto.valor_total_centavos ? ` · ${dinheiro(a.projeto.pago_centavos) === 'Grátis' ? 'R$ 0,00' : dinheiro(a.projeto.pago_centavos)} pago de ${dinheiro(a.projeto.valor_total_centavos)}` : ''}</p>
+      ${a.projeto.valor_total_centavos ? `<i class="nivel"><em style="width:${Math.min(100, Math.round((a.projeto.pago_centavos / a.projeto.valor_total_centavos) * 100))}%"></em></i>` : ''}</section>` : ''}
+    ${a.retoque ? '<p class="caixa">Este é o seu retoque grátis.</p>' : ''}
+    ${a.tem_retoque ? `<section class="card"><h2 class="h3">Retoque grátis</h2><p class="suave">Este atendimento tem retoque sem custo. Marque quando chegar o prazo.</p><a class="btn largo" href="/r/${esc(a.codigo)}" data-link>Marcar meu retoque</a></section>` : ''}
+    ${aberto && !jaFoi && a.sinal_status === 'pendente' && a.pix_auto ? `<section class="card pix" aria-labelledby="pix-t"><h2 class="h3" id="pix-t">Pague o sinal de ${dinheiro(a.sinal_centavos)} por Pix</h2>
+      <p class="suave pequeno">O sinal garante o seu horário e é descontado do valor final. A confirmação aparece aqui sozinha assim que o Pix cair.${a.sinal_prazo_min ? ` Se não for pago em ${a.sinal_prazo_min >= 60 ? a.sinal_prazo_min / 60 + (a.sinal_prazo_min === 60 ? ' hora' : ' horas') : a.sinal_prazo_min + ' minutos'} depois de agendar, o horário é liberado.` : ''}</p>
+      <div id="pix-auto"><button type="button" class="btn largo" id="gerar-pix">Gerar Pix</button></div></section>`
+    : aberto && !jaFoi && a.sinal_status === 'pendente' && a.pix ? `<section class="card pix" aria-labelledby="pix-t"><h2 class="h3" id="pix-t">Pague o sinal de ${dinheiro(a.sinal_centavos)} por Pix</h2>
       <p class="suave pequeno">O sinal garante o seu horário e é descontado do valor final. ${esc(n.nome)} confirma o pagamento e o aviso aparece aqui.</p>
       <div class="qr" id="qr" aria-label="QR Code do Pix"></div>
       <button type="button" class="btn largo" id="copiar-pix">Copiar código Pix (copia e cola)</button></section>` : ''}
@@ -241,7 +248,9 @@ export async function telaAgendamento(app, codigo) {
       <p class="erro" role="alert" hidden></p><button class="btn" type="submit">Enviar avaliação</button></form>` : ''}
     ${a.avaliado ? '<p class="caixa">Obrigado pela sua avaliação!</p>' : ''}
     ${jaFoi && a.status !== 'cancelado' && a.status !== 'faltou' && cuidados.length ? `<section class="card"><h2 class="h3">Cuidados depois do atendimento</h2>
-      ${cuidados.map((c) => `<p class="item"><span aria-hidden="true">•</span>${esc(c)}</p>`).join('')}</section>` : ''}
+      ${cuidados.map((c) => `<p class="item"><span aria-hidden="true">•</span>${esc(c)}</p>`).join('')}
+      <form id="duvida" class="form" novalidate style="margin-top:10px"><label class="campo"><span>Ficou com dúvida sobre os cuidados?</span><input name="pergunta" maxlength="300" placeholder="Ex.: posso ir à academia amanhã?"></label>
+      <button class="btn sec" type="submit">Perguntar</button><div id="resposta" aria-live="polite"></div></form></section>` : ''}
     <div class="acoes">
       ${aberto && !jaFoi ? '<button type="button" class="btn largo" id="ics">Salvar na agenda do celular</button>' : ''}
       ${aberto && !jaFoi && a.pode_mudar ? '<div class="duas"><button type="button" class="btn sec" id="remarcar">Remarcar</button><button type="button" class="btn sec" id="cancelar">Cancelar horário</button></div>' : ''}
@@ -260,6 +269,29 @@ export async function telaAgendamento(app, codigo) {
     qrSvg(codigoPix).then((svg) => { const q = $('#qr', app); if (!q) return; if (svg) q.innerHTML = svg; else { q.classList.add('sem'); q.innerHTML = '<p class="suave pequeno">Use o código abaixo no app do seu banco, em Pix → Copia e cola.</p>'; } });
     $('#copiar-pix', app)?.addEventListener('click', () => copiar(codigoPix));
   }
+  $('#gerar-pix', app)?.addEventListener('click', (ev) => ocupado(ev.currentTarget, async () => {
+    const box = $('#pix-auto', app);
+    try {
+      const r = await db.funcao('pix-mp', { codigo: a.codigo });
+      box.innerHTML = `${r.qr_base64 ? `<img class="qr-img" src="data:image/png;base64,${r.qr_base64}" alt="QR Code do Pix">` : ''}<button type="button" class="btn largo" id="copiar-pix2">Copiar código Pix (copia e cola)</button>
+        <p class="suave pequeno" aria-live="polite" id="pix-st">Esperando o pagamento…</p>`;
+      $('#copiar-pix2', app).addEventListener('click', () => copiar(r.qr_code));
+      let voltas = 0;
+      const t = setInterval(async () => {
+        if (!document.body.contains(box) || ++voltas > 120) return clearInterval(t);
+        try { const x = await db.rpc('ver_agendamento', { p_codigo: a.codigo }); if (x.sinal_status !== 'pendente' || x.status === 'cancelado') { clearInterval(t); telaAgendamento(app, a.codigo); } } catch { /* tenta de novo */ }
+      }, 5000);
+    } catch (e) { box.insertAdjacentHTML('beforeend', `<p class="erro">${esc(e.message)}</p>`); }
+  }));
+  $('#duvida', app)?.addEventListener('submit', async (ev) => {
+    ev.preventDefault(); const f = ev.target; const out = $('#resposta', app);
+    if (f.pergunta.value.trim().length < 5) return;
+    await ocupado(f.querySelector('[type=submit]'), async () => {
+      try { const r = await db.funcao('ia', { modo: 'cuidados', codigo: a.codigo, pergunta: f.pergunta.value.trim() });
+        out.innerHTML = `<p class="caixa">${esc(r.resposta)}</p><p class="suave pequeno">Resposta automática com base nos cuidados de ${esc(n.nome)}. Se sentir dor forte, inchaço, pus ou febre, fale com ${esc(TEXTOS[n.area].equipe)} e procure um médico.</p>`; }
+      catch (e) { out.innerHTML = `<p class="erro">${esc(e.message)}</p>`; }
+    });
+  });
   $('#confirmar-presenca', app)?.addEventListener('click', (ev) => ocupado(ev.currentTarget, async () => {
     try { await db.rpc('confirmar_presenca', { p_codigo: a.codigo }); telaAgendamento(app, a.codigo); } catch (e) { alert(e.message); }
   }));
@@ -408,13 +440,14 @@ async function telaRemarcar(app, a) {
 
 // ---------------- Página do negócio: trabalhos, avaliações e orçamento ----------------
 function abasPagina(n, atual) {
-  const abas = [['agendar', 'Agendar'], n.portfolio?.length ? ['trabalhos', 'Trabalhos'] : null, n.avaliacoes?.total ? ['avaliacoes', 'Avaliações'] : null, ['orcamento', 'Pedir orçamento']].filter(Boolean);
+  const abas = [['agendar', 'Agendar'], n.flash?.length ? ['flash', 'Flash day'] : null, n.portfolio?.length ? ['trabalhos', 'Trabalhos'] : null, n.avaliacoes?.total ? ['avaliacoes', 'Avaliações'] : null, ['orcamento', 'Pedir orçamento']].filter(Boolean);
   return `<nav class="filtros pub-abas" aria-label="Seções da página">${abas.map(([k, t]) => `<a href="/e/${esc(n.slug)}${k === 'agendar' ? '' : '?ver=' + k}" data-link ${k === atual ? 'aria-current="true"' : ''}>${t}</a>`).join('')}</nav>`;
 }
 function ligaAbasPagina() { /* os links usam data-link e o roteador cuida */ }
 
 async function telaPaginaExtra(app, n, vista) {
-  document.title = `${n.nome} · ${{ trabalhos: 'Trabalhos', avaliacoes: 'Avaliações', orcamento: 'Orçamento' }[vista] || ''}`;
+  document.title = `${n.nome} · ${{ trabalhos: 'Trabalhos', avaliacoes: 'Avaliações', orcamento: 'Orçamento', flash: 'Flash day' }[vista] || ''}`;
+  if (vista === 'flash') return telaFlashPub(app, n);
   if (vista === 'trabalhos') {
     const estilos = [...new Set(n.portfolio.map((f) => f.estilo).filter(Boolean))];
     const desenha = (filtro) => {
@@ -485,7 +518,7 @@ export async function telaOrcamento(app, codigo) {
   let o;
   try { o = await db.rpc('ver_orcamento', { p_codigo: codigo }); } catch (e) { return erroTela(app, e.message); }
   if (!o) return erroTela(app, 'Não encontramos esse pedido de orçamento. Confira o link.');
-  const n = o.negocio; aplicaTema(n.area); document.title = `Orçamento · ${n.nome}`;
+  const n = o.negocio; aplicaTema(n.design || n.area); document.title = `Orçamento · ${n.nome}`;
   const resp = o.status !== 'novo';
   app.innerHTML = `<main class="pub"><div class="ok-topo"><span class="ok-ico" aria-hidden="true">${resp ? '✓' : '…'}</span>
     <h1>${resp ? `Seu orçamento chegou, ${esc(o.cliente)}` : `Pedido enviado, ${esc(o.cliente)}`}</h1>
@@ -505,6 +538,12 @@ export async function telaVitrine(app, params) {
   const area = TEMAS[params.get('area')] ? params.get('area') : ''; const cidade = params.get('cidade') || '';
   app.innerHTML = '<p class="carregando">Carregando…</p>';
   let lista = [];
+  let aberta = false;
+  try { aberta = await db.rpc('vitrine_aberta'); } catch { /* fechada */ }
+  if (!aberta) {
+    app.innerHTML = `<main class="pub vazio"><a href="/" class="logo-link">${marca('master', 22)}</a><h1>Vitrine em breve</h1><p class="suave">Aqui você vai encontrar estúdios e clínicas parceiros da Tez Agência para agendar online. Estamos reunindo os primeiros parceiros.</p><a class="btn" href="/inicio">Conhecer a Tez Agência</a></main>`;
+    return;
+  }
   try { lista = await db.rpc('vitrine', { p_area: area || null, p_cidade: cidade || null }); } catch (e) { return erroTela(app, e.message); }
   const url = (extra) => '/vitrine?' + new URLSearchParams({ ...(area ? { area } : {}), ...(cidade ? { cidade } : {}), ...extra });
   app.innerHTML = `<main class="pub vitrine"><a href="/" class="logo-link">${marca('master', 22)}</a>
@@ -518,4 +557,120 @@ export async function telaVitrine(app, params) {
       : '<p class="caixa">Ainda não há Parceiros com esses filtros.</p>'}
   </main>`;
   $('#busca-cidade', app).addEventListener('submit', (ev) => { ev.preventDefault(); history.pushState(null, '', caminho(url({ cidade: $('#cid', app).value.trim() }))); window.dispatchEvent(new Event('popstate')); });
+}
+
+// ---------------- Flash day: escolhe o desenho, o horário e faz o cadastro ----------------
+const camposCadastro = (n) => `
+  <label class="campo"><span>Nome completo</span><input name="nome" autocomplete="name" required minlength="3" maxlength="80"></label>
+  <label class="campo"><span>WhatsApp com DDD</span><input name="whatsapp" inputmode="tel" autocomplete="tel" required placeholder="(11) 91234-5678"></label>
+  <label class="campo"><span>E-mail (opcional)</span><input name="email" type="email" autocomplete="email" maxlength="120"></label>
+  <label class="campo"><span>Data de nascimento</span><input name="nascimento" inputmode="numeric" autocomplete="bday" placeholder="dd/mm/aaaa" required><small>O agendamento pelo link é só para maiores de 18 anos.</small></label>
+  <label class="check"><input type="checkbox" name="aceite" required><span>Li e aceito os <a href="/termos" target="_blank">termos de uso</a> e a <a href="/privacidade" target="_blank">política de privacidade</a>.</span></label>`;
+function leCadastro(f, falha) {
+  const nasc = lerData(f.nascimento.value);
+  if (f.nome.value.trim().length < 3) return falha('Escreva o seu nome completo.', f.nome);
+  if (!/^\d{10,11}$/.test(f.whatsapp.value.replace(/\D/g, ''))) return falha('Confira o WhatsApp: DDD e número.', f.whatsapp);
+  if (f.email.value && !f.email.checkValidity()) return falha('Confira o e-mail ou deixe em branco.', f.email);
+  if (!nasc) return falha('Escreva a data de nascimento como dd/mm/aaaa.', f.nascimento);
+  if (!f.aceite.checked) return falha('Para agendar, aceite os termos de uso e a política de privacidade.', f.aceite);
+  sessionStorage.setItem('tez.cad', JSON.stringify({ nome: f.nome.value, whatsapp: f.whatsapp.value, email: f.email.value, nascimento: f.nascimento.value }));
+  return { p_nome: f.nome.value.trim(), p_whatsapp: f.whatsapp.value, p_email: f.email.value.trim() || null, p_nascimento: nasc, p_aceite: true };
+}
+function ligaCampos(f) {
+  const salvo = JSON.parse(sessionStorage.getItem('tez.cad') || 'null');
+  if (salvo) for (const k of ['nome', 'whatsapp', 'email', 'nascimento']) if (salvo[k]) f[k].value = salvo[k];
+  f.whatsapp.addEventListener('input', () => { f.whatsapp.value = mascaraZap(f.whatsapp.value); });
+  f.nascimento.addEventListener('input', () => { f.nascimento.value = mascaraData(f.nascimento.value); });
+}
+
+function telaFlashPub(app, n) {
+  const st = { desenho: null, evento: null, hora: null, horas: null, passo: 'escolha' };
+  const desenha = () => {
+    if (st.passo === 'cadastro') {
+      app.innerHTML = topo(n, 1) + `<main class="pub"><button type="button" class="voltar" id="voltar">‹ Trocar horário</button>
+        <h1>Seus dados</h1><p class="suave">${esc(st.desenho.titulo)} · ${esc(dataLonga(st.evento.data))} às ${st.hora} · ${dinheiro(st.desenho.preco_centavos)}</p>
+        <form id="cad" class="form" novalidate>${camposCadastro(n)}<p class="erro" id="erro" role="alert" hidden></p><button class="btn largo" type="submit">Agendar e ir para a ficha</button></form></main>` + rodape();
+      const f = $('#cad', app); ligaCampos(f);
+      $('#voltar', app).addEventListener('click', () => { st.passo = 'escolha'; desenha(); });
+      f.addEventListener('submit', async (ev) => {
+        ev.preventDefault(); const erro = $('#erro', app); erro.hidden = true;
+        const falha = (m, el) => { erro.textContent = m; erro.hidden = false; el?.focus?.(); };
+        const dados = leCadastro(f, falha); if (!dados) return;
+        await ocupado(f.querySelector('[type=submit]'), async () => {
+          try {
+            const r = await db.rpc('agendar_flash', { p_slug: n.slug, p_flash: st.desenho.id, p_hora: st.hora, ...dados, p_profissional: null });
+            history.pushState(null, '', caminho('/a/' + r.codigo)); telaAgendamento(app, r.codigo);
+          } catch (e) {
+            if (/ocupado|escolhido|disponível/.test(e.message)) { st.passo = 'escolha'; st.hora = null; aviso(e.message, 'erro'); return buscar(); }
+            falha(e.message);
+          }
+        });
+      });
+      return;
+    }
+    app.innerHTML = topo(n, 0) + `<main class="pub">${abasPagina(n, 'flash')}
+      ${n.flash.map((e) => `<section><h1>${esc(e.titulo)}</h1><p class="suave">${esc(dataLonga(e.data))}${e.descricao ? ' · ' + esc(e.descricao) : ''}</p>
+        <div class="galeria flash">${e.desenhos.map((x) => `<button type="button" class="flash-item${st.desenho?.id === x.id ? ' sel' : ''}" data-flash="${x.id}" ${x.esgotado ? 'disabled' : ''} aria-pressed="${st.desenho?.id === x.id}">
+          ${x.caminho ? `<img src="${arquivos.publico('portfolio', x.caminho)}" alt="" loading="lazy">` : '<span class="sem-foto">⚡</span>'}
+          <b>${esc(x.titulo)}</b><span>${x.esgotado ? 'Já escolhido' : `${dinheiro(x.preco_centavos)} · ${duracao(x.duracao_min)}`}</span></button>`).join('') || '<p class="suave">Os desenhos ainda vão ser publicados.</p>'}</div></section>`).join('')}
+      ${st.desenho ? `<section aria-live="polite"><h2 class="h3">Horários para ${esc(st.desenho.titulo)}</h2>
+        ${st.horas === null ? '<p class="suave">Procurando horários livres…</p>' : st.horas.length ? `<div class="horas">${st.horas.map((h) => `<button type="button" class="hora${h === st.hora ? ' sel' : ''}" data-hora="${h}" aria-pressed="${h === st.hora}">${h}</button>`).join('')}</div>` : '<p class="suave">Não sobrou horário para este desenho. Escolha outro ou fale pelo WhatsApp.</p>'}</section>` : ''}
+    </main>
+    <div class="barra"><div><b>${st.desenho ? esc(st.desenho.titulo) : 'Escolha um desenho'}</b><span>${st.hora ? esc(dataCurta(st.evento.data)) + ' · ' + st.hora : 'Escolha o horário'}</span></div>
+      <button type="button" class="btn" id="continuar" ${st.desenho && st.hora ? '' : 'disabled'}>Continuar</button></div>` + rodape();
+    $$('[data-flash]', app).forEach((b) => b.addEventListener('click', () => {
+      for (const e of n.flash) { const x = e.desenhos.find((y) => y.id === b.dataset.flash); if (x) { st.desenho = x; st.evento = e; } }
+      st.hora = null; buscar();
+    }));
+    $$('[data-hora]', app).forEach((b) => b.addEventListener('click', () => { st.hora = b.dataset.hora; desenha(); $('#continuar', app)?.focus(); }));
+    $('#continuar', app)?.addEventListener('click', () => { st.passo = 'cadastro'; desenha(); scrollTo(0, 0); });
+  };
+  const buscar = async () => {
+    st.horas = null; desenha();
+    try { const r = await db.rpc('horarios_flash', { p_slug: n.slug, p_flash: st.desenho.id, p_profissional: null }); st.horas = (r || []).map((x) => (typeof x === 'string' ? x : x.horarios_flash)); }
+    catch { st.horas = []; }
+    desenha();
+  };
+  desenha();
+}
+
+// ---------------- Retoque grátis: link /r/código ----------------
+export async function telaRetoque(app, codigo) {
+  app.innerHTML = '<p class="carregando">Carregando…</p>';
+  let r, pag;
+  try { r = await db.rpc('ver_retoque', { p_codigo: codigo }); } catch (e) { return erroTela(app, e.message); }
+  if (!r || r.erro) return erroTela(app, r?.erro || 'Link de retoque não encontrado.');
+  const n = r.negocio; aplicaTema(n.design || n.area); document.title = `Retoque · ${n.nome}`;
+  if (r.ja) { history.replaceState(null, '', caminho('/a/' + r.ja)); return telaAgendamento(app, r.ja); }
+  try { pag = await db.rpc('pagina_publica', { p_slug: n.slug }); } catch { pag = null; }
+  const pros = (pag?.profissionais || []).filter((p) => p.servicos.includes(r.servico.id));
+  const pro = r.profissional && pros.some((p) => p.id === r.profissional.id) ? r.profissional.id : null;
+  const abertos = new Set((pro ? pros.filter((p) => p.id === pro) : pros).flatMap((p) => p.dias));
+  const hj = hoje(); const ini = r.desde > hj ? r.desde : hj; const fim = [r.ate, somaDias(hj, n.dias_a_frente)].sort()[0];
+  const dias = []; for (let d = ini; d <= fim && dias.length < 30; d = somaDias(d, 1)) if (abertos.has(diaSemana(d))) dias.push(d);
+  const st = { data: null, hora: null, horas: null };
+  const desenha = () => {
+    app.innerHTML = `<main class="pub"><div class="ok-topo"><span class="ok-ico" aria-hidden="true">✓</span><h1>Seu retoque grátis, ${esc(r.cliente)}</h1>
+      <p class="suave">${esc(r.servico.nome)} em ${esc(n.nome)}${r.profissional ? ' com ' + esc(r.profissional.nome) : ''}. Sem custo, até ${esc(dataCurta(r.ate))}.</p></div>
+      ${r.desde > hj ? `<p class="caixa">O ideal é fazer a partir de ${esc(dataCurta(r.desde))}, quando a pele já cicatrizou.</p>` : ''}
+      <h2 class="h3">Dia</h2><div class="dias-lista">${dias.map((d) => `<button type="button" class="dia-chip${d === st.data ? ' sel' : ''}" data-dia="${d}" aria-pressed="${d === st.data}">${esc(dataCurta(d))}</button>`).join('') || `<p class="suave">Nenhum dia aberto no prazo. Fale com ${esc(n.nome)} pelo WhatsApp.</p>`}</div>
+      ${st.data ? `<section aria-live="polite"><h2 class="h3">Horários em ${esc(dataLonga(st.data))}</h2>${st.horas === null ? '<p class="suave">Procurando horários livres…</p>' : st.horas.length ? `<div class="horas">${st.horas.map((h) => `<button type="button" class="hora${h === st.hora ? ' sel' : ''}" data-hora="${h}" aria-pressed="${h === st.hora}">${h}</button>`).join('')}</div>` : '<p class="suave">Nenhum horário livre nesse dia.</p>'}</section>` : ''}
+      <p class="erro" id="erro" role="alert" hidden></p>
+      ${n.whatsapp ? `<a class="btn sec largo" href="${linkZap(n.whatsapp, `Oi! Quero marcar meu retoque de ${r.servico.nome}.`)}" target="_blank" rel="noopener">Falar no WhatsApp</a>` : ''}</main>
+      <div class="barra"><div><b>Retoque grátis</b><span>${st.data && st.hora ? esc(dataCurta(st.data)) + ' · ' + st.hora : 'Escolha o dia e o horário'}</span></div>
+      <button type="button" class="btn" id="confirmar" ${st.data && st.hora ? '' : 'disabled'}>Marcar retoque</button></div>` + rodape();
+    $$('[data-dia]', app).forEach((b) => b.addEventListener('click', () => { st.data = b.dataset.dia; st.hora = null; busca(); }));
+    $$('[data-hora]', app).forEach((b) => b.addEventListener('click', () => { st.hora = b.dataset.hora; desenha(); }));
+    $('#confirmar', app).addEventListener('click', (ev) => ocupado(ev.currentTarget, async () => {
+      try { const x = await db.rpc('marcar_retoque', { p_codigo: codigo, p_data: st.data, p_hora: st.hora }); history.pushState(null, '', caminho('/a/' + x.codigo)); telaAgendamento(app, x.codigo); }
+      catch (e) { const er = $('#erro', app); er.textContent = e.message; er.hidden = false; if (/ocupado/.test(e.message)) { st.hora = null; busca(); } }
+    }));
+  };
+  const busca = async () => {
+    st.horas = null; desenha(); const pedido = st.data; st._p = pedido;
+    try { const x = await db.rpc('horarios_livres', { p_slug: n.slug, p_servico: r.servico.id, p_data: st.data, p_profissional: pro }); if (st._p !== pedido) return; st.horas = (x || []).map((y) => (typeof y === 'string' ? y : y.horarios_livres)); }
+    catch { st.horas = []; }
+    desenha();
+  };
+  desenha();
 }

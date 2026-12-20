@@ -153,7 +153,39 @@ Para ligar a cobrança (uma vez só):
 | **Relatórios** | **Clientes → Sumidos / Relatórios** | Clientes que não voltam há 90 dias, serviços que mais rendem, taxa de volta e mapa dos horários mais procurados. |
 | **Vitrine** | `/vitrine` | Negócios do plano Parceiro, por área e cidade, com nota e foto. |
 
-O lembrete por WhatsApp é de **1 toque**: o envio 100% automático depende de contratar uma API de WhatsApp (Meta WhatsApp Cloud, Z-API ou parecida), que cobra por mensagem e exige modelos aprovados. Dá para ligar numa próxima etapa.
+O lembrete por WhatsApp também pode ser **automático** (veja a etapa 7 abaixo).
+
+## Etapa 7: painel em 4 grupos, 5 designs e recursos novos
+
+O painel agora tem só 4 grupos no topo: **Agenda** (agenda, orçamentos, projetos, flash day, meu link), **Clientes**, **Dinheiro** (resumo, equipe e cadeiras, estoque, plano) e **Minha página** (página, design, serviços, horários, equipe, dados, conexões).
+
+| Recurso | Onde fica | Como funciona |
+|---|---|---|
+| **5 designs** | Minha página → **Design** | Sálvia, Rosé, Noite, Grafite e Cobalto (novo, azul com títulos em serifa). Vale para o link do cliente, a ficha e o painel, independente da área. |
+| **Projetos em várias sessões** | Agenda → **Projetos** | Valor total, sessões previstas, quanto já foi pago e quanto falta. Cada horário da agenda pode ser ligado ao projeto ("Ligar a projeto"). Orçamento aceito vira projeto com 1 toque. O cliente vê "Sessão 2 de 4" no link. |
+| **Retoque grátis** | Minha página → **Serviços** (Cuidados, retorno e retoque) | Ex.: sobrancelha com retoque grátis em 30 dias. O cliente recebe o link `/r/codigo`, escolhe o horário e marca sem pagar e sem preencher cadastro de novo. Vale até 30 dias depois do prazo e só uma vez. |
+| **Fotos antes e depois** | Botão **Fotos** na agenda e em Clientes → Todos | Ficam guardadas em área privada (bucket `fotos`). A ficha agora pergunta se o cliente autoriza o uso das fotos; com autorização, dá para pôr a foto nos trabalhos com 1 toque. |
+| **Equipe e cadeiras** | Dinheiro → **Equipe e cadeiras** | Comissão de cada pessoa menos o aluguel de cadeira do mês: mostra quem recebe e quem paga. Profissional convidado (guest) some do link sozinho depois da data. |
+| **Flash day** | Agenda → **Flash day** (tatuagem e piercing) | Dia com desenhos prontos, preço e tempo. Desenho único sai da lista quando alguém escolhe. O cliente marca pela aba "Flash day" do link. |
+| **Joias** | Dinheiro → **Joias e estoque** (piercing) | Metal, bitola, tamanho e preço de venda. O estoque agora pode ser desligado em Minha página → Dados. |
+| **Importar clientes** | Clientes → **Importar** | Planilha CSV (nome, whatsapp, email, nascimento) ou contatos do celular (.vcf). |
+| **Faltas no Resumo** | Dinheiro → **Resumo** | Quanto você deixou de ganhar com faltas no mês. |
+| **Google Agenda** | Minha página → **Conexões** | Link secreto da agenda para assinar no Google Agenda ou no iPhone. Dá para trocar o link se vazar. |
+| **App e avisos** | Minha página → **Conexões** | Instalar o painel como app no celular e receber aviso de agendamento novo. |
+| **WhatsApp automático** | Minha página → **Conexões** | Lembrete 24 h antes, link do retoque no prazo e pedido de avaliação no dia seguinte, das 8h às 21h. |
+| **Pix automático** | Minha página → **Conexões** | O dono conecta a conta do Mercado Pago dele. O cliente gera o Pix na hora e o sinal é confirmado sozinho. Opção de liberar o horário se o sinal não for pago no prazo. |
+| **IA** | Orçamentos ("Pedir sugestão da IA") e link do horário ("Ficou com dúvida sobre os cuidados?") | Sugere valor, sessões e mensagem olhando as fotos e os preços do negócio. Responde dúvidas de cuidados com base no que o negócio escreveu. Limite de 60 usos por dia por negócio. |
+| **Vitrine** | `/vitrine` | Fica em "em breve" até ter 30 parceiros. |
+
+### O que ligar no Supabase (Edge Functions → Secrets)
+
+As funções novas já estão instaladas: `agenda-ics`, `lembretes`, `pix-mp`, `mp-conectar`, `mp-webhook`, `ia` e `tez-status`. A tarefa automática roda a cada 10 minutos (pg_cron). Faltam só os segredos, que você coloca no painel do Supabase e **nunca** no chat ou no GitHub:
+
+- **WhatsApp automático (Z-API):** `ZAPI_INSTANCIA`, `ZAPI_TOKEN` e `ZAPI_CLIENT_TOKEN`. Crie a instância em z-api.io, conecte o número da Tez lendo o QR Code e copie os 3 valores do painel da Z-API.
+- **IA (Gemini):** `GEMINI_API_KEY`, criada em aistudio.google.com → Get API key.
+- **Endereço do site:** `SITE_URL` (opcional). Sem ele, os links das mensagens usam `https://klayton-wj.github.io/tez`. Troque quando mudar para o domínio próprio.
+
+O Pix automático não precisa de segredo da Tez: cada negócio conecta o próprio Mercado Pago na aba Conexões. O token fica numa tabela que o app não consegue ler.
 
 ## Segurança
 
@@ -166,8 +198,9 @@ O lembrete por WhatsApp é de **1 toque**: o envio 100% automático depende de c
 
 ## O que ainda não está nesta etapa
 
-- Sinal por Pix antes da sessão.
-- Lembretes automáticos no WhatsApp. Hoje o dono manda com 1 toque pelo botão WhatsApp da agenda.
+- Nota fiscal de serviço (NFS-e).
+- Assinatura recorrente para clientes (clube mensal).
+- Mensagens automáticas com modelos aprovados pela Meta (a Z-API usa um número comum de WhatsApp).
 
 ## Observação sobre o Supabase
 

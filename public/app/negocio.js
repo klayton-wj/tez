@@ -24,9 +24,12 @@ export async function abaFinanceiro(corpo, n, params) {
   const mes = /^\d{4}-\d{2}$/.test(params.get('mes') || '') ? params.get('mes') : hoje().slice(0, 7);
   const [ano, m] = mes.split('-').map(Number);
   const outro = (k) => { const d = new Date(Date.UTC(ano, m - 1 + k, 1)); return d.toISOString().slice(0, 7); };
-  const [r, lancs] = await Promise.all([
+  const ini = new Date(mes + '-01T00:00:00-03:00').toISOString(); const fimM = new Date(outro(1) + '-01T00:00:00-03:00').toISOString();
+  const [r, lancs, faltaram] = await Promise.all([
     db.rpc('resumo_financeiro', { p_mes: mes + '-01' }),
-    db.ler('lancamentos', { select: '*', data: 'gte.' + mes + '-01', and: `(data.lt.${outro(1)}-01)`, order: 'data.desc,criado_em.desc' })]);
+    db.ler('lancamentos', { select: '*', data: 'gte.' + mes + '-01', and: `(data.lt.${outro(1)}-01)`, order: 'data.desc,criado_em.desc' }),
+    db.ler('agendamentos', { select: 'valor_centavos,servicos(preco_centavos)', status: 'eq.faltou', inicio: 'gte.' + ini, and: `(inicio.lt.${fimM})`, limit: '2000' }).catch(() => [])]);
+  const perdido = faltaram.reduce((t, a) => t + (a.valor_centavos ?? a.servicos?.preco_centavos ?? 0), 0);
   const fat = r.atendimentos + r.outras_entradas;
   const lucro = fat - r.despesas - r.comissoes;
   const ticket = r.qtd_concluidos ? Math.round(r.atendimentos / r.qtd_concluidos) : 0;
@@ -37,6 +40,7 @@ export async function abaFinanceiro(corpo, n, params) {
       <span class="mes-nav"><a class="ico" href="/painel?aba=financeiro&mes=${outro(-1)}" data-link aria-label="Mês anterior">‹</a><b>${MESES[m - 1].slice(0, 3)} ${ano}</b><a class="ico" href="/painel?aba=financeiro&mes=${outro(1)}" data-link aria-label="Próximo mês">›</a></span></div>
     <p class="suave pequeno" style="margin:6px 0 2px">Faturamento do mês</p>
     <p class="numero-grande">${dinheiro(fat) === 'Grátis' ? 'R$ 0,00' : dinheiro(fat)}</p>
+    ${perdido ? `<p class="perdido">Você deixou de ganhar <b>${fmt(perdido)}</b> com ${faltaram.length} ${faltaram.length === 1 ? 'falta' : 'faltas'} neste mês. Pedir sinal por Pix e ligar o lembrete automático reduz isso.</p>` : ''}
     <p class="suave">${r.qtd_concluidos} ${r.qtd_concluidos === 1 ? 'atendimento concluído' : 'atendimentos concluídos'}${r.outras_entradas ? ` e ${dinheiro(r.outras_entradas)} em outras entradas` : ''}.${r.previstos ? ` Ainda há ${dinheiro(r.previstos)} previstos em horários marcados.` : ''}</p>
     ${r.sem_valor ? `<p class="caixa">${r.sem_valor} ${r.sem_valor === 1 ? 'atendimento concluído está' : 'atendimentos concluídos estão'} sem valor (serviço sob orçamento). Informe o valor na agenda para entrar no faturamento.</p>` : ''}
     <div class="kpis">
@@ -181,7 +185,7 @@ export async function abaEstoque(corpo, n, params) {
     ${!mats.length ? '<div class="vazio-card"><h2 class="h3">Nenhum material cadastrado</h2><p class="suave">Cadastre tintas, agulhas, pigmentos, joias e descartáveis com lote e validade. Assim você sabe o que vence e qual lote foi usado em cada cliente.</p></div>' : ''}
     <div class="mats">${visiveis.map(({ m, ls, total, vencido, vencendo, baixo }) => `<article class="mat${vencido ? ' perigo' : ''}">
       <div class="p-titulo"><b>${esc(m.nome)}</b>${vencido ? '<span class="chip ruim">Lote vencido</span>' : vencendo ? `<span class="chip vence">Vence ${esc(dataCurta(vencendo.validade).split(', ').pop())}</span>` : baixo ? '<span class="chip vence">Estoque baixo</span>' : total ? '<span class="chip ok">Ok</span>' : '<span class="chip pend">Sem estoque</span>'}</div>
-      <span class="suave pequeno">${num(total)} ${UNIDADES[m.unidade]}${Number(m.minimo) ? ` · mínimo ${num(m.minimo)}` : ''} · ${CATEGORIAS_MAT[m.categoria]}</span>
+      <span class="suave pequeno">${num(total)} ${UNIDADES[m.unidade]}${Number(m.minimo) ? ` · mínimo ${num(m.minimo)}` : ''} · ${CATEGORIAS_MAT[m.categoria]}${m.tipo === 'joia' ? [m.metal, m.bitola, m.tamanho].filter(Boolean).map((x) => ' · ' + esc(x)).join('') + (m.preco_venda_centavos ? ' · venda ' + dinheiro(m.preco_venda_centavos) : '') : ''}</span>
       ${Number(m.minimo) ? `<i class="nivel"><em style="width:${Math.min(100, Math.round((total / Number(m.minimo)) * 50))}%" class="${baixo ? 'baixo' : ''}"></em></i>` : ''}
       ${ls.map((l) => `<div class="lote${l.validade && l.validade < hj ? ' vencido' : ''}"><span>Lote ${esc(l.codigo || 'sem código')}${l.validade ? ` · ${l.validade < hj ? 'venceu' : 'vence'} ${esc(l.validade.split('-').reverse().join('/'))}` : ''}</span><b>${num(l.quantidade)}</b><button type="button" class="btn-link" data-lote="${l.id}">Ver usos</button></div>`).join('')}
       <div class="ag-acoes"><button type="button" class="btn-link" data-entrada="${m.id}">+ Entrada</button></div>
@@ -200,6 +204,10 @@ function formMaterial(n, m, depois) {
     <div class="duas"><label class="campo"><span>Categoria</span><select name="categoria">${Object.entries(CATEGORIAS_MAT).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></label>
     <label class="campo"><span>Contar em</span><select name="unidade">${Object.entries(UNIDADES).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></label></div>
     <label class="campo"><span>Estoque mínimo</span><input name="minimo" inputmode="decimal" placeholder="0"><small>Avisamos quando ficar abaixo disso.</small></label>
+    <div class="joia-campos" ${n.area === 'piercing' ? '' : 'hidden'}><div class="duas"><label class="campo"><span>Metal</span><select name="metal"><option value="">—</option>${['Titânio ASTM F136', 'Aço cirúrgico 316L', 'Ouro 18k', 'Niobio', 'Bioplast', 'Prata'].map((x) => `<option>${x}</option>`).join('')}</select></label>
+    <label class="campo"><span>Bitola</span><input name="bitola" maxlength="20" placeholder="Ex.: 1,2 mm (16G)"></label></div>
+    <div class="duas"><label class="campo"><span>Tamanho</span><input name="tamanho" maxlength="20" placeholder="Ex.: 8 mm"></label>
+    <label class="campo"><span>Preço de venda (R$)</span><input name="venda" inputmode="decimal"></label></div></div>
     <h3 class="h3" style="margin:6px 0 0">Primeira entrada</h3>` : ''}
     <div class="duas"><label class="campo"><span>Quantidade</span><input name="qtd" inputmode="decimal"></label>
     <label class="campo"><span>Lote</span><input name="lote" maxlength="40" placeholder="Código no rótulo"></label></div>
@@ -208,6 +216,11 @@ function formMaterial(n, m, depois) {
     ${n.papel === 'dono' ? '<label class="check"><input type="checkbox" name="despesa" checked><span>Lançar o custo como despesa no financeiro</span></label>' : ''}
     <p class="erro" role="alert" hidden></p><button class="btn" type="submit">${novo ? 'Cadastrar material' : 'Registrar entrada'}</button></form>`);
   const f = d.querySelector('form');
+  if (novo) {
+    if (n.area === 'piercing') f.categoria.value = 'joia';
+    const mostra = () => { d.querySelector('.joia-campos').hidden = f.categoria.value !== 'joia'; };
+    f.categoria.addEventListener('change', mostra); mostra();
+  }
   f.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const qtd = Number(String(f.qtd.value).replace(',', '.'));
@@ -217,7 +230,9 @@ function formMaterial(n, m, depois) {
       try {
         let id = m?.id;
         if (novo) {
-          const [criado] = await db.inserir('materiais', { negocio_id: n.id, nome: f.nome.value.trim(), categoria: f.categoria.value, unidade: f.unidade.value, minimo: Number(String(f.minimo.value).replace(',', '.')) || 0 });
+          const joia = f.categoria.value === 'joia';
+          const [criado] = await db.inserir('materiais', { negocio_id: n.id, nome: f.nome.value.trim(), categoria: f.categoria.value, unidade: f.unidade.value, minimo: Number(String(f.minimo.value).replace(',', '.')) || 0,
+            ...(joia ? { tipo: 'joia', metal: f.metal.value || null, bitola: f.bitola.value.trim() || null, tamanho: f.tamanho.value.trim() || null, preco_venda_centavos: lerDinheiro(f.venda.value) } : {}) });
           id = criado.id;
         }
         await db.rpc('entrada_material', { p_material: id, p_quantidade: qtd, p_lote: f.lote.value.trim() || null, p_validade: f.validade.value || null, p_custo: lerDinheiro(f.custo.value), p_lancar_despesa: !!f.despesa?.checked });
